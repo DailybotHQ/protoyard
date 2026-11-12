@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import { themeBootstrapScript } from '@texuli/astro';
 import { AppearanceSwitcher } from '@texuli/astro/appearance';
 import CommandPaletteTrigger from '@/components/CommandPaletteTrigger.svelte';
-import { withBase } from '@/lib/format';
+import { websiteHomeUrl, withBase } from '@/lib/format';
 import { APPEARANCE_MIGRATION_SCRIPT, APPEARANCE_NAMESPACE, THEME_ID } from '@/lib/theme';
 
 interface Props {
@@ -50,6 +50,9 @@ const canonical = Astro.site
 const socialImage = absolute(withBase('/og-image.jpg'));
 const socialImageAlt =
   'Protoyard: build prototypes that feel real. Browser-first prototyping with mock data, scenarios, themes and publishable apps.';
+// In the composed public site the logo leads to the website root; the
+// "Prototypes" item still opens the gallery home. Elsewhere both are the gallery.
+const homeHref = websiteHomeUrl() ?? withBase('/');
 const nav = [
   { href: withBase('/'), label: 'Prototypes', id: 'home' },
   { href: withBase('/features/'), label: 'Features', id: 'features' },
@@ -104,7 +107,7 @@ const nav = [
     >
     <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
       <div class="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
-        <a href={withBase('/')} class="flex items-center gap-2 font-semibold tracking-tight" aria-label="Protoyard home">
+        <a href={homeHref} class="flex items-center gap-2 font-semibold tracking-tight" aria-label="Protoyard home">
           <img src={withBase('/logo-mark.png')} width="24" height="24" alt="" aria-hidden="true" />
           <span class="hidden sm:inline">Protoyard</span>
         </a>
