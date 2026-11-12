@@ -1159,3 +1159,53 @@ package.
 
 **How to reverse.** Deploy the gallery alone at `/` (`showcase` without the website), and
 delete `apps/website`. The gallery package never depended on the website.
+
+## ADR-049 — Open core: what stays here and what Cloud adds
+
+**Context.** The owner plans Protoyard Cloud: a hosted product with accounts, saved and
+shared workspaces, real-time multiplayer for people and agents, hosted previews and
+billing. It will live in a separate private repository. This repository must stay a
+complete, MIT-licensed product that never depends on that service. Multiplayer must exist
+here too, not only in Cloud.
+
+**Decision.**
+- **This repository stays complete and independent.** It contains no Cloud code, no Cloud
+  endpoints, no Cloud credentials and no feature that works only with Cloud. The website
+  shows Cloud as Planned until it exists (ADR-048). Its Sign in button renders only when a
+  build sets `PROTOYARD_CLOUD_URL`.
+- **Cloud is a consumer.** The private repository depends on `protoyard` and `@protoyard/*`
+  from npm, like any other workspace. When Cloud needs something generic, it lands here
+  first as a public, documented contract with tests, and Cloud uses it from a release.
+- **Contracts Cloud consumes today:**
+  - blueprints and their validation (`@protoyard/blueprint`);
+  - RFC 6902 blueprint patches with their safety checks (`patch.ts`);
+  - share links;
+  - the no-install player (`@protoyard/player`);
+  - review comment adapters (`@protoyard/review`);
+  - the design-system folder, approval and lock contracts (ADR-047);
+  - the CLI's JSON envelopes and the MCP tools.
+- **Multiplayer: the follow-up plan in this repository.** It adds four generic pieces:
+  - a collaborative blueprint document (a CRDT, Yjs) with presence for people and agents,
+    so cursors, selections and concurrent edits converge;
+  - a transport interface with a local transport, so open-source multiplayer works
+    between tabs and across a LAN through `protoyard dev`;
+  - base revisions and content hashes on blueprint patches, so an agent's change against a
+    stale revision is refused instead of overwriting a person's edit;
+  - an embeddable-player `postMessage` protocol with origin and message-type validation,
+    a storage adapter for loading blueprints, and MCP tools for the same operations.
+
+  Cloud adds a hosted transport, durable snapshots, identity, permissions and billing on
+  top of these pieces.
+- **Domains.**
+  - `protoyard.app` serves this repository's site.
+  - The Cloud app lives at `app.protoyard.app`.
+  - User previews run on a separate registrable domain, never a subdomain of the app, so
+    prototype code cannot reach the app's cookies.
+
+**Consequences.**
+- Every Cloud capability first shows up here as a generic contract.
+- Self-hosters get multiplayer without Cloud.
+- Cloud features are never announced on this site before they exist.
+
+**How to reverse.** Nothing here depends on Cloud. Dropping Cloud means removing the
+`/cloud/` page and the Open source / Cloud band from the website.

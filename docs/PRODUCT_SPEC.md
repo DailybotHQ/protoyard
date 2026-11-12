@@ -138,5 +138,8 @@ Around the single app, the workspace offers:
 ## Positioning
 
 Protoyard is general-purpose open source (MIT) from Dailybot, Inc. It requires
-no proprietary service and contains no Dailybot-specific concepts. The demos
+no proprietary service and contains no Dailybot-specific concepts. Protoyard
+Cloud, a hosted product, is planned in a separate private repository. It will
+consume the published packages, and nothing here depends on it
+([ADR-049](DECISIONS.md#adr-049--open-core-what-stays-here-and-what-cloud-adds)). The demos
 use fictional companies, people, banks and data throughout.
