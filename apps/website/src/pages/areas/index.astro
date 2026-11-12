@@ -1,0 +1,25 @@
+---
+import SiteIllustration from '@/components/art/SiteIllustration.astro';
+import StatusBadge from '@/components/site/StatusBadge.astro';
+import { AREAS } from '@/data/areas';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/site';
+---
+
+<BaseLayout title="What you can build" description="Apps, decks, pages and docs, design systems, agent tools and the player." active="areas">
+  <h1 class="text-4xl font-semibold tracking-tight">What you can build</h1>
+  <p class="mt-3 max-w-2xl text-lg text-muted">One workspace for apps, decks, pages and documents, with design systems and tools for agents.</p>
+  <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      AREAS.map((area) => (
+        <li>
+          <a href={withBase(`/areas/${area.slug}/`)} class="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 hover:bg-surface-2">
+            <SiteIllustration slot={area.art} sizes="(min-width: 1024px) 30vw, 90vw" />
+            <span class="mt-4 flex items-center gap-2 font-semibold">{area.name} <StatusBadge status={area.status} /></span>
+            <span class="mt-2 text-sm text-muted">{area.card}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

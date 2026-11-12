@@ -1,0 +1,12 @@
+---
+interface Props {
+  lines: readonly string[];
+  label?: string;
+}
+const { lines, label = 'Commands' } = Astro.props;
+---
+
+<figure class="overflow-hidden rounded-xl border border-line bg-surface">
+  <figcaption class="sr-only">{label}</figcaption>
+  <pre class="overflow-x-auto p-4 text-sm leading-relaxed"><code>{lines.map((l) => (<span class="block"><span class="select-none text-muted" aria-hidden="true">$ </span>{l}</span>))}</code></pre>
+</figure>

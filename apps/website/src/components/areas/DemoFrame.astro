@@ -1,0 +1,19 @@
+---
+import type { AreaDemo } from '@/data/areas/schema';
+
+interface Props {
+  demo: AreaDemo;
+}
+const { demo } = Astro.props;
+---
+
+<!-- Static frame; the live player island replaces the inner slot (T-demos). -->
+<figure class="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+  <div class="aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-2" data-demo-frame>
+    <slot />
+  </div>
+  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+    <span class="font-medium">{demo.label}</span>
+    <span class="text-muted" data-demo-limits>{demo.limits}</span>
+  </figcaption>
+</figure>
