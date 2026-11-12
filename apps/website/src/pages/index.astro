@@ -1,5 +1,5 @@
 ---
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import SiteIllustration from '@/components/art/SiteIllustration.astro';
 import HomeLinks from '@/components/sections/home/HomeLinks.astro';
 import { HOME_BANDS, OFFERS } from '@/components/sections/home/home-content';
@@ -10,7 +10,8 @@ import { resolveLink } from '@/lib/links';
 import { computeProof } from '@/lib/proof';
 import { withBase } from '@/lib/site';
 
-const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url));
+// Astro builds from apps/website; PROTOYARD_ROOT overrides it (showcase builds).
+const repoRoot = process.env.PROTOYARD_ROOT ? resolve(process.env.PROTOYARD_ROOT) : resolve(process.cwd(), '../..');
 const proof = computeProof(repoRoot);
 const proofRow = [
   { value: proof.kinds, label: 'kinds: app, deck, page, doc' },
