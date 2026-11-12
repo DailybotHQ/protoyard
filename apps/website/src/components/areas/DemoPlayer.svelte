@@ -52,7 +52,7 @@ const status = $derived(
     <div class="absolute inset-x-0 bottom-0 flex justify-center p-4">
       <button
         type="button"
-        class="inline-flex min-h-6 items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent shadow-md hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
+        class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent shadow-md hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
         disabled={!hydrated || phase !== 'idle'}
         aria-busy={phase === 'starting'}
         data-demo-start
@@ -64,8 +64,12 @@ const status = $derived(
   </div>
   {#if phase !== 'idle'}
     <!--
-      The player needs scripts and its own origin storage (IndexedDB, a module
-      worker); forms run in page and doc blocks. No popups or top navigation.
+      A trusted first-party frame: the same-origin player with a share link
+      built at build time from a repository blueprint. With allow-scripts and
+      allow-same-origin the sandbox does not isolate it from this page, so the
+      src must never come from the URL or user input. The player needs scripts
+      and origin storage (IndexedDB, a module worker); forms run in page and
+      doc blocks.
     -->
     <iframe
       bind:this={frame}

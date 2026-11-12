@@ -84,6 +84,13 @@ export function galleryRedirectPaths(files: readonly string[]): string[] {
     if (NOT_PAGES.test(folder)) continue;
     const segments = folder.slice(0, -1).split('/');
     if (!segments.every((segment) => SAFE_SEGMENT.test(segment))) continue;
+    // A gallery route under /gallery/ would be overwritten by its own redirect
+    // page in the composed site, so it is refused rather than clobbered.
+    if (segments[0] === COMPOSED_GALLERY_DIR) {
+      throw new Error(
+        `gallery page "${folder}" collides with the composed site's /${COMPOSED_GALLERY_DIR}/ mount: rename the route`
+      );
+    }
     pages.add(folder);
   }
   return [...pages].sort();

@@ -41,6 +41,10 @@ Protoyard Cloud appears only as Planned. The open-core boundary is
   blueprint and runs the real player in a frame after **Start**.
 - The live demo needs the player under `/gallery/player/`, so it works in the composed
   site or the e2e server, not in `website dev` alone.
+- The demo frame is a trusted first-party frame: its share link is built at build time from
+  a repository blueprint (validated as untrusted input), and with `allow-scripts
+  allow-same-origin` the sandbox does not isolate it from the page. Never take a demo
+  blueprint or frame URL from the page URL or user input.
 
 ## Copy rules
 

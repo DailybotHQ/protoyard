@@ -1467,8 +1467,8 @@ pnpm protoyard showcase --with-website --no-templates --slugs crm-demo --serve  
   (`/p/<slug>/app/…`) reach `/gallery/p/<slug>/app/…`. Every target is a
   same-site path. Cloudflare Pages applies the file; other hosts ignore it and
   serve the static pages. Cloudflare reads up to 2,000 static rules; the
-  command warns above that, and the pages still cover the rest. A build
-  measured on 2026-11-12 had 204 pages.
+  command warns above that, and the pages still cover the rest. A composed
+  build with `--slugs crm-demo`, measured on 2026-11-12, wrote 204 redirect pages.
 
 `--with-website` builds the public site only: it refuses `--target artifact`,
 and it needs `apps/website`, so it runs in this repository, not in a consumer

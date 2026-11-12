@@ -1,6 +1,9 @@
 // @vitest-environment node
+
+import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { websiteBuildEnv } from '../src/commands/showcase.ts';
@@ -215,6 +218,10 @@ describe('redirects from the old gallery paths', () => {
         'docs/ok/index.html',
       ])
     ).toEqual(['docs/ok/']);
+  });
+
+  it('refuses a gallery route that would collide with the /gallery/ mount', () => {
+    expect(() => galleryRedirectPaths(['gallery/x/index.html'])).toThrow(/collides/);
   });
 
   it('points every old path at its /gallery/ equivalent, under a sub-path base too', () => {
@@ -449,9 +456,41 @@ describe('website deploy workflow', () => {
     expect(workflow).toContain(
       'pnpm protoyard showcase --with-website --base / --site https://protoyard.app'
     );
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, not a template
     expect(workflow).toContain('${{ secrets.CLOUDFLARE_API_TOKEN }}');
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: a GitHub Actions expression, not a template
     expect(workflow).toContain('${{ secrets.CLOUDFLARE_ACCOUNT_ID }}');
     // Inputs reach the command line only after the validation step.
     expect(workflow).not.toMatch(/command:.*\$\{\{\s*inputs\./);
+  });
+
+  it('refuses input values that hide a second line or a flag', () => {
+    const start = workflow.indexOf('        run: |\n', workflow.indexOf('name: Check the inputs'));
+    const end = workflow.indexOf('\n      - ', start);
+    const script = workflow
+      .slice(start + '        run: |\n'.length, end)
+      .split('\n')
+      .map((line) => line.replace(/^ {10}/, ''))
+      .join('\n');
+    const dir = mkdtempSync(join(tmpdir(), 'website-inputs-'));
+    const run = (project: string, branch: string) =>
+      spawnSync('bash', ['-c', script], {
+        env: {
+          PATH: process.env.PATH ?? '',
+          PROJECT: project,
+          BRANCH: branch,
+          GITHUB_OUTPUT: join(dir, 'out'),
+        },
+        encoding: 'utf8',
+      }).status;
+    try {
+      expect(run('protoyard', 'main')).toBe(0);
+      expect(run('protoyard', 'main\nproject=other')).toBe(2);
+      expect(run('proto\nyard', 'main')).toBe(2);
+      expect(run('protoyard', '--branch=x')).toBe(2);
+      expect(run('Protoyard', 'main')).toBe(2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -68,7 +68,8 @@ describe('proof numbers', () => {
       templates: 0,
       appBlueprints: 0,
       contentBlueprints: 0,
-      kinds: 4,
+      kinds: 0,
     });
+    expect(proof.kinds).toBe(4);
   });
 });
