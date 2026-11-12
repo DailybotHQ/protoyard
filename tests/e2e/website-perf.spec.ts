@@ -21,6 +21,7 @@ for (const scale of [1, 2] as const) {
     for (const budget of BUDGETS) {
       test(`${budget.route} stays within its budget @desktop`, async ({ page }) => {
         const totals = { html: 0, js: 0, css: 0, images: 0 };
+        const unread: string[] = [];
         const pending: Promise<void>[] = [];
         page.on('response', (response) => {
           const type = response.request().resourceType();
@@ -33,7 +34,9 @@ for (const scale of [1, 2] as const) {
                 else if (type === 'stylesheet') totals.css += gzipSync(body).length;
                 else if (type === 'image') totals.images += body.length;
               })
-              .catch(() => undefined)
+              .catch(() => {
+                unread.push(response.url());
+              })
           );
         });
         await page.goto(`${WEBSITE_URL}${budget.route}`, { waitUntil: 'networkidle' });
@@ -44,6 +47,7 @@ for (const scale of [1, 2] as const) {
           type: 'weight',
           description: JSON.stringify({ scale, ...totals, islands }),
         });
+        expect(unread, 'responses the test could not measure').toEqual([]);
         expect(totals.html, 'HTML gzip bytes').toBeLessThanOrEqual(budget.html);
         expect(totals.js, 'JS gzip bytes').toBeLessThanOrEqual(budget.js);
         expect(totals.css, 'CSS gzip bytes').toBeLessThanOrEqual(budget.css);

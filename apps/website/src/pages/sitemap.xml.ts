@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { AREAS } from '@/data/areas';
 import { galleryPath, withBase } from '@/lib/site';
 
-/** The website's own routes, plus the gallery's root (its sitemap lists the rest). */
+/** The website's own routes, plus the gallery's root. robots.txt also names the gallery's own sitemap. */
 export const GET: APIRoute = ({ site }) => {
   if (!site) return new Response('', { status: 404 });
   const paths = [

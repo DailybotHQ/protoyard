@@ -36,5 +36,10 @@ export function computeProof(repoRoot: string): Proof {
     (sum, d) => sum + json(join(repoRoot, 'blueprints', d)).length,
     0
   );
-  return { packages, templates, appBlueprints, contentBlueprints, kinds: 4 };
+  // A kind counts when the catalog has at least one blueprint of it.
+  const kinds =
+    (appBlueprints > 0 ? 1 : 0) +
+    ['decks', 'pages', 'docs'].filter((d) => json(join(repoRoot, 'blueprints', d)).length > 0)
+      .length;
+  return { packages, templates, appBlueprints, contentBlueprints, kinds };
 }

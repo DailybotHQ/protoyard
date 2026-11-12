@@ -12,11 +12,11 @@ const { links } = Astro.props;
   {
     links.map((l) =>
       l.primary ? (
-        <a href={resolveLink(l.to)} class="inline-flex min-h-6 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
+        <a href={resolveLink(l.to)} class="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
           {l.label}
         </a>
       ) : (
-        <a href={resolveLink(l.to)} class="inline-flex min-h-6 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
+        <a href={resolveLink(l.to)} class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
           {l.label}
         </a>
       )

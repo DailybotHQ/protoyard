@@ -28,8 +28,8 @@ const band = 'mx-auto max-w-6xl px-4 py-16 sm:px-6';
         <h1 id="area-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{area.headline}</h1>
         <p class="mt-4 max-w-xl text-lg text-muted">{area.summary}</p>
         <div class="mt-6 flex flex-wrap gap-3">
-          <a href="#quickstart" class="inline-flex min-h-6 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Get started</a>
-          <a href="#demo" class="inline-flex min-h-6 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">See it live</a>
+          <a href="#quickstart" class="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Get started</a>
+          <a href="#demo" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">See it live</a>
         </div>
       </div>
       <SiteIllustration slot={area.art} eager />
@@ -39,7 +39,7 @@ const band = 'mx-auto max-w-6xl px-4 py-16 sm:px-6';
   <nav aria-label={`${area.name} sections`} class="sticky top-14 z-30 border-y border-line bg-bg/90 backdrop-blur">
     <ul class="mx-auto flex max-w-6xl gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm [scrollbar-width:none] sm:px-6">
       {AREA_BANDS.map((b) => (
-        <li><a href={`#${b.id}`} class="inline-flex min-h-6 items-center rounded-md px-2.5 py-2 text-muted hover:bg-surface-2 hover:text-fg">{b.label}</a></li>
+        <li><a href={`#${b.id}`} class="inline-flex min-h-11 items-center rounded-md px-2.5 py-2 text-muted hover:bg-surface-2 hover:text-fg">{b.label}</a></li>
       ))}
     </ul>
   </nav>

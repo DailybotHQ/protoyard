@@ -38,7 +38,7 @@ import { REPO_URL } from '@/lib/site';
               <p class="font-semibold">{item.title}</p>
               <p class="mt-1 text-sm text-muted">{item.body}</p>
               {item.proof && (
-                <a class="mt-2 inline-flex min-h-6 items-center text-sm font-semibold text-accent-fg underline-offset-2 hover:underline" href={resolveLink(item.proof)}>
+                <a class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-fg underline-offset-2 hover:underline" href={resolveLink(item.proof)}>
                   See it
                 </a>
               )}
@@ -76,7 +76,7 @@ import { REPO_URL } from '@/lib/site';
         workspace too, so you can collaborate without an account. Nothing in the open-source project depends on Cloud.
       </p>
       <p class="mt-6">
-        <a class="inline-flex min-h-6 items-center font-semibold text-accent-fg underline-offset-2 hover:underline" href={REPO_URL}>Follow the project on GitHub</a>
+        <a class="inline-flex min-h-11 items-center font-semibold text-accent-fg underline-offset-2 hover:underline" href={REPO_URL}>Follow the project on GitHub</a>
       </p>
     </div>
   </section>
