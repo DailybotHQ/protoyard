@@ -10,6 +10,12 @@ import { defineConfig, devices } from '@playwright/test';
  * Showcase: PROTOYARD_E2E_SHOWCASE=1 also builds and serves the one-site
  * showcase on port 4501 (gallery + bundled prototype builds).
  *
+ * Composed public site: PROTOYARD_E2E_WEBSITE=1 (or naming website-redirects on
+ * the command line) builds `protoyard showcase --with-website` with crm-demo only
+ * into artifacts/e2e-website and serves it on port 4503
+ * (PROTOYARD_E2E_WEBSITE_PORT overrides it): the website at /, the gallery
+ * under /gallery/ and the redirect pages at the old gallery paths.
+ *
  * Review index: PROTOYARD_E2E_REVIEW=1 renders `protoyard review-index` from
  * the fixture ledger tests/e2e/fixtures/publish-ledger.jsonl (no network, no
  * deploy) and serves it on port 4502 (PROTOYARD_E2E_REVIEW_PORT overrides it).
@@ -95,6 +101,13 @@ if (!/^\/(?:[a-z0-9._-]+\/)*$/i.test(showcaseBase)) {
   throw new Error(`PROTOYARD_E2E_SHOWCASE_BASE must look like /path/ (got "${showcaseBase}")`);
 }
 export const SHOWCASE_PORT = envPort('PROTOYARD_E2E_SHOWCASE_PORT', 4501);
+// Naming the composed-site spec on the command line starts its server too.
+if (process.argv.some((arg) => arg.includes('website-redirects'))) {
+  process.env.PROTOYARD_E2E_WEBSITE = '1';
+}
+/** PROTOYARD_E2E_WEBSITE=1 builds and serves the composed site for website-redirects.spec.ts. */
+const websiteE2e = process.env.PROTOYARD_E2E_WEBSITE === '1';
+export const WEBSITE_PORT = envPort('PROTOYARD_E2E_WEBSITE_PORT', 4503);
 /** PROTOYARD_E2E_REVIEW=1 serves the review index built from the fixture ledger. */
 const review = process.env.PROTOYARD_E2E_REVIEW === '1';
 const REVIEW_PORT = envPort('PROTOYARD_E2E_REVIEW_PORT', 4502);
@@ -210,6 +223,17 @@ export default defineConfig({
             // No template demos: no spec opens them, and they are most of the build.
             command: `pnpm protoyard showcase --base ${showcaseBase} --no-templates --serve --port ${SHOWCASE_PORT} --strict-port`,
             url: `http://127.0.0.1:${SHOWCASE_PORT}${showcaseBase}`,
+            reuseExistingServer: !ci,
+            timeout: 600_000,
+          },
+        ]
+      : []),
+    ...(websiteE2e
+      ? [
+          {
+            // One demo is enough: the spec checks the composition and the redirects.
+            command: `pnpm protoyard showcase --with-website --no-templates --slugs crm-demo --out artifacts/e2e-website --serve --port ${WEBSITE_PORT} --strict-port`,
+            url: `http://127.0.0.1:${WEBSITE_PORT}/`,
             reuseExistingServer: !ci,
             timeout: 600_000,
           },

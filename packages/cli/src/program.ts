@@ -924,12 +924,16 @@ export function createProgram(env: RunnerEnv): Command {
     )
     .option('--base <path>', 'absolute site base; artifact target requires ./')
     .option(
+      '--with-website',
+      'compose the public site: the website (apps/website, this repository only) at <base>, the showcase under <base>gallery/, and redirects from the old gallery paths'
+    )
+    .option(
       '--site <url>',
       'public origin for canonical links, social images and the sitemap (https://…; env PROTOYARD_SITE_URL)'
     )
     .option(
       '--slugs <list>',
-      'artifact target: only bundle these comma-separated prototype or template slugs'
+      'artifact target or --with-website: only bundle these comma-separated prototype or template slugs'
     )
     .option('--no-devtools', 'leave the DevTools panel out of the bundled prototypes')
     .option(

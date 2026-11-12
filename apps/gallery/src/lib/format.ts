@@ -32,3 +32,27 @@ export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/**
+ * Where the header logo points: the website root when the gallery is built
+ * inside the composed public site (`protoyard showcase --with-website` sets
+ * PUBLIC_PROTOYARD_WEBSITE_URL to the site base), else null and the logo
+ * stays on the gallery home. Only a same-site path (`/`, `/sub/`, never
+ * `//host`) or an https URL counts, so a bad value never links off-site by
+ * accident.
+ */
+export function websiteHomeUrl(
+  raw: string | undefined = import.meta.env.PUBLIC_PROTOYARD_WEBSITE_URL
+): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  if (value.startsWith('/')) {
+    return !value.startsWith('//') && !/[\s\\"'<>`]/.test(value) ? value : null;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}

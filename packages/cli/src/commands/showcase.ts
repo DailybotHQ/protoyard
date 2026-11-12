@@ -38,6 +38,14 @@ import {
   type ReviewWorkerFiles,
   writeReviewWorker,
 } from '../lib/review-worker.ts';
+import {
+  CLOUDFLARE_REDIRECT_LIMITS,
+  mergeWebsiteBuild,
+  requireWebsiteDir,
+  showcaseLayout,
+  type WrittenRedirects,
+  writeShowcaseRedirects,
+} from '../lib/showcase-website.ts';
 import { serveStatic } from '../lib/static-server.ts';
 import { normalizeBase } from '../lib/vite.ts';
 import type { CommandContext } from '../lib/workspace.ts';
@@ -66,6 +74,10 @@ import { requireGalleryDir } from './serve.ts';
  * Avatar images are shared: every app is built with PROTOYARD_AVATAR_BASE at
  * `<base>avatars/` (so no app emits its own copy) and the library is copied
  * once to the site root, about 0.5 MB in total instead of 0.5 MB per app.
+ *
+ * `--with-website` composes the public protoyard.app site: everything above
+ * moves under `<base>gallery/`, the website (`apps/website`) is built at
+ * `<base>`, and every old gallery page gets a redirect (lib/showcase-website.ts).
  */
 
 export interface ShowcaseTarget {
@@ -350,29 +362,56 @@ export function buildGallery(
   base: string,
   quiet: boolean,
   site?: string,
-  showcase = true
+  showcase = true,
+  extraEnv: Record<string, string> = {}
 ) {
   const galleryDir = requireGalleryDir(ctx.root).dir;
-  const astro = resolvePackageBin('astro', 'astro', [galleryDir, ctx.root]);
+  return runAstroBuild(ctx, galleryDir, outDir, quiet, {
+    PROTOYARD_REGISTRY: registryPath,
+    GALLERY_BASE: base,
+    ...(site ? { GALLERY_SITE: site } : {}),
+    ...(showcase ? { PROTOYARD_SHOWCASE: '1' } : {}),
+    // Own caches: a concurrent regular gallery build must not share them.
+    PROTOYARD_GALLERY_CACHE_DIR: join(
+      ctx.paths.artifacts,
+      showcase ? 'showcase-builds' : 'gallery',
+      '.cache'
+    ),
+    ...extraEnv,
+  });
+}
+
+/**
+ * The website at the site root of the composed site: `PROTOYARD_GALLERY_PATH`
+ * is relative to its base, so its gallery links land on `<base>gallery/`.
+ */
+export function websiteBuildEnv(
+  base: string,
+  galleryDir: string,
+  site?: string
+): Record<string, string> {
+  return {
+    WEBSITE_BASE: base,
+    ...(site ? { WEBSITE_SITE: site } : {}),
+    PROTOYARD_GALLERY_PATH: `/${galleryDir}`,
+  };
+}
+
+function runAstroBuild(
+  ctx: CommandContext,
+  appDir: string,
+  outDir: string,
+  quiet: boolean,
+  env: Record<string, string>
+) {
+  const astro = resolvePackageBin('astro', 'astro', [appDir, ctx.root]);
   if (!astro)
     throw new CliError('not_found', 'Astro is not installed.', { hint: 'Run `pnpm install`.' });
   return new Promise<{ code: number; log: string }>((resolvePromise) => {
     let log = '';
     const child = spawn(process.execPath, [astro, 'build', '--outDir', outDir], {
-      cwd: galleryDir,
-      env: {
-        ...process.env,
-        PROTOYARD_REGISTRY: registryPath,
-        GALLERY_BASE: base,
-        ...(site ? { GALLERY_SITE: site } : {}),
-        ...(showcase ? { PROTOYARD_SHOWCASE: '1' } : {}),
-        // Own caches: a concurrent regular gallery build must not share them.
-        PROTOYARD_GALLERY_CACHE_DIR: join(
-          ctx.paths.artifacts,
-          showcase ? 'showcase-builds' : 'gallery',
-          '.cache'
-        ),
-      },
+      cwd: appDir,
+      env: { ...process.env, ...env },
       shell: false,
       stdio: quiet ? ['ignore', 'pipe', 'pipe'] : 'inherit',
     });
@@ -471,7 +510,9 @@ async function buildPlayer(
 export async function copyPlayerAssets(
   playerDist: string,
   siteDir: string,
-  base = '/'
+  base = '/',
+  /** Where the host reads `_headers`: the deploy root, `siteDir` unless composed. */
+  headersDir = siteDir
 ): Promise<void> {
   if (!existsSync(join(playerDist, 'index.html')))
     throw new CliError('validation', 'The player build did not emit index.html.');
@@ -482,7 +523,7 @@ export async function copyPlayerAssets(
   await mkdir(destination, { recursive: true });
   await cp(playerDist, destination, { recursive: true, force: true });
   const playerHeaders = await readFile(playerHeadersPath, 'utf8');
-  const siteHeadersPath = join(siteDir, '_headers');
+  const siteHeadersPath = join(headersDir, '_headers');
   const siteHeaders = existsSync(siteHeadersPath) ? await readFile(siteHeadersPath, 'utf8') : '';
   await writeFile(siteHeadersPath, mergePlayerHeaders(siteHeaders, playerHeaders, base), 'utf8');
 }
@@ -513,7 +554,14 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
   const target = opt(options, 'target') ?? 'site';
   const artifactTarget = target === 'artifact';
   const slugs = parseShowcaseSlugs(opt(options, 'slugs'));
-  if (slugs && !artifactTarget) {
+  const withWebsite = flag(options, 'withWebsite');
+  if (withWebsite && artifactTarget) {
+    throw new CliError(
+      'usage',
+      '--with-website builds the public site; it has no artifact target.'
+    );
+  }
+  if (slugs && !artifactTarget && !withWebsite) {
     throw new CliError('usage', '--slugs is only available with --target artifact.');
   }
   const requestedBase = opt(options, 'base');
@@ -572,6 +620,8 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
   const allowExternal = flag(options, 'allowExternalOut');
   const out = resolveShowcaseOut(ctx, opt(options, 'out'), allowExternal);
   const quiet = ctx.out.options.json || ctx.out.options.quiet;
+  // Without --with-website the gallery is the site: galleryBase === base.
+  const layout = showcaseLayout(base, withWebsite);
 
   if (flag(options, 'skipBuild')) {
     if (!existsSync(join(out, 'index.html'))) {
@@ -611,9 +661,16 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
     'showcase-builds',
     `artifact-pack-${process.pid}`
   );
+  // Fail before anything is built when the composed site has no website.
+  const websiteDir = withWebsite ? requireWebsiteDir(ctx.root) : undefined;
+  const websiteOut = join(ctx.paths.artifacts, 'showcase-builds', `website-${process.pid}`);
+  // The gallery's own output: the site root, or `gallery/` in the composed site.
+  const galleryStaging = layout.galleryDir ? join(staging, layout.galleryDir) : staging;
+  let redirects: WrittenRedirects | undefined;
   await rm(staging, { recursive: true, force: true });
   await rm(appsStaging, { recursive: true, force: true });
   await rm(artifactStaging, { recursive: true, force: true });
+  await rm(websiteOut, { recursive: true, force: true });
 
   // Fail before any demo builds when the hosted player is missing (batch 10).
   if (!artifactTarget) resolveShowcasePlayerDir(ctx.root);
@@ -627,16 +684,16 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
     for (const { entry, appPath, marketplacePath, storageNamespace } of entries) {
       const started = performance.now();
       const where = { appPath, marketplacePath, ...(storageNamespace ? { storageNamespace } : {}) };
-      ctx.out.info(`Building ${ctx.out.c.bold(entry.slug)} → ${base}${appPath}`);
+      ctx.out.info(`Building ${ctx.out.c.bold(entry.slug)} → ${layout.galleryBase}${appPath}`);
       try {
         const appOut = join(appsStaging, appPath);
         const result = await buildPrototype(ctx, entry, join(ctx.root, entry.path), {
-          base: artifactTarget ? './' : `${base}${appPath}`,
+          base: artifactTarget ? './' : `${layout.galleryBase}${appPath}`,
           includeDevtools,
           out: appOut,
           allowExternalOut: allowExternal,
           // One shared copy at the site root (step 3), none inside the app.
-          avatarBase: showcaseAvatarBase(base, artifactTarget ? appPath : undefined),
+          avatarBase: showcaseAvatarBase(layout.galleryBase, artifactTarget ? appPath : undefined),
           ...(flag(options, 'offline') ? { offline: true } : {}),
           ...(storageNamespace ? { storageNamespace } : {}),
           ...(comments ? { review: COMMENTS_REVIEW_BUILD } : {}),
@@ -682,13 +739,28 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
       : registry;
     await writeJsonAtomic(registryPath, showcaseRegistry(galleryRegistry, targets));
     ctx.out.info('Building the gallery…');
-    const gallery = await buildGallery(ctx, staging, registryPath, base, quiet, site);
+    const gallery = await buildGallery(
+      ctx,
+      galleryStaging,
+      registryPath,
+      layout.galleryBase,
+      quiet,
+      site,
+      true,
+      // The composed gallery's header logo leads back to the website root.
+      layout.websiteUrl ? { PUBLIC_PROTOYARD_WEBSITE_URL: layout.websiteUrl } : {}
+    );
     if (gallery.code !== 0) {
       throw new CliError('failure', `Gallery build failed (exit ${gallery.code}).`, {
         hint: gallery.log.trim().split('\n').slice(-10).join('\n') || 'See the output above.',
       });
     }
     if (artifactTarget) await normalizeShowcaseRelativeAssets(staging);
+    // The gallery's own pages, before demos and the player join them: the
+    // composed site redirects every one of them from its old path.
+    const galleryFiles = withWebsite
+      ? (await digestDirectory(galleryStaging)).map((file) => file.path)
+      : [];
 
     if (!artifactTarget) {
       await rm(playerOut, { recursive: true, force: true });
@@ -699,20 +771,47 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
           hint: player.log.trim().split('\n').slice(-10).join('\n') || 'See the output above.',
         });
       }
-      await copyPlayerAssets(playerOut, staging, base);
+      await copyPlayerAssets(playerOut, galleryStaging, layout.galleryBase, staging);
       await rm(playerOut, { recursive: true, force: true });
     }
 
     // 3. Move each app under its detail page folder, then swap the site in.
     for (const target of targets.filter((t) => t.ok)) {
-      const destination = join(staging, target.appPath);
+      const destination = join(galleryStaging, target.appPath);
       await mkdir(dirname(destination), { recursive: true });
       await rename(join(appsStaging, target.appPath), destination);
       // Build markers are local bookkeeping; they do not belong on a public site.
       await rm(join(destination, BUILD_MARKER), { force: true });
     }
     // The one shared avatar folder every app points at.
-    if (targets.some((t) => t.ok)) avatars = await shareAvatars(staging);
+    if (targets.some((t) => t.ok)) avatars = await shareAvatars(galleryStaging);
+    // 4. The composed site: the website at the root, redirects from old paths.
+    if (websiteDir) {
+      ctx.out.info('Building the website…');
+      const website = await runAstroBuild(
+        ctx,
+        websiteDir,
+        websiteOut,
+        quiet,
+        websiteBuildEnv(base, layout.galleryDir, site)
+      );
+      if (website.code !== 0) {
+        throw new CliError('failure', `Website build failed (exit ${website.code}).`, {
+          hint: website.log.trim().split('\n').slice(-10).join('\n') || 'See the output above.',
+        });
+      }
+      const merged = await mergeWebsiteBuild(websiteOut, staging, layout);
+      redirects = await writeShowcaseRedirects(staging, galleryFiles, layout, {
+        ...(site ? { site } : {}),
+        redirectsPrefix: merged.redirectsPrefix,
+        websiteFiles: merged.files,
+      });
+      if (redirects.pages.length > CLOUDFLARE_REDIRECT_LIMITS.static) {
+        ctx.out.warn(
+          `_redirects has ${redirects.pages.length} static rules; Cloudflare Pages reads the first ${CLOUDFLARE_REDIRECT_LIMITS.static}. The redirect pages still cover the rest.`
+        );
+      }
+    }
     // The one comments worker, at the site root, before the site is digested.
     if (comments) commentsFiles = await writeReviewWorker(staging, comments);
     // The marker lets a later run replace this site, and only this site.
@@ -744,6 +843,7 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
     await rm(appsStaging, { recursive: true, force: true });
     await rm(playerOut, { recursive: true, force: true });
     await rm(artifactStaging, { recursive: true, force: true });
+    await rm(websiteOut, { recursive: true, force: true });
   }
 
   const files = await digestDirectory(out);
@@ -756,6 +856,16 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
     files: files.length,
     totalBytes,
     ...(avatars ? { avatars } : {}),
+    ...(redirects
+      ? {
+          website: {
+            galleryBase: layout.galleryBase,
+            redirects: redirects.pages.length,
+            splats: redirects.splats.map((rule) => rule.from),
+            skipped: redirects.skipped,
+          },
+        }
+      : {}),
     ...(commentsFiles
       ? {
           comments: {
@@ -841,12 +951,17 @@ export const showcaseCommand: Handler = async (ctx, _args, options): Promise<Com
       const { c } = o;
       for (const t of targets) {
         o.always(
-          `${mark(c, t.ok ? 'pass' : 'fail')} ${t.slug.padEnd(28)} ${t.ok ? c.dim(`${base}${t.appPath} · ${formatBytes(t.bytes ?? 0)}`) : c.red(t.error ?? '')}`
+          `${mark(c, t.ok ? 'pass' : 'fail')} ${t.slug.padEnd(28)} ${t.ok ? c.dim(`${layout.galleryBase}${t.appPath} · ${formatBytes(t.bytes ?? 0)}`) : c.red(t.error ?? '')}`
         );
       }
       o.always(
         `${mark(c, failed.length ? 'warn' : 'pass')} Showcase → ${c.cyan(summary.out)} (${files.length} files, ${formatBytes(totalBytes)}, base ${base}, DevTools ${includeDevtools ? 'included' : 'excluded'})`
       );
+      if (redirects) {
+        o.always(
+          `${mark(c, 'pass')} Website at ${base}, gallery at ${layout.galleryBase}, ${redirects.pages.length} old page(s) redirected (static pages + _redirects)`
+        );
+      }
       if (artifactManifest) {
         o.always(
           `${mark(c, 'pass')} Artifact pack → ${c.cyan(toPosixRelative(ctx.root, join(out, 'artifact')))} (${artifactManifest.files.length + 1} files, ${artifactManifest.batches.length} publish batch${artifactManifest.batches.length === 1 ? '' : 'es'})`
