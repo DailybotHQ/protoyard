@@ -41,6 +41,7 @@ exists and that its links and anchors resolve ([Testing guide](TESTING_GUIDE.md)
 | [AI kits](AI_KITS.md) | Simulated assistants, agents, voice and widgets; honest boundaries |
 | [Avatars](AVATARS.md) | 175 fictional portraits: provenance and license, seeded assignment, rendering and URL safety, measured sizes, re-import |
 | [Specs](SPECS.md) | The per-prototype spec harness: files, generated regions, rebuild kit, rebuild as a real app. Every prototype ships `AGENTS.md` + `docs/` (SPEC, DATA_MODEL, FLOWS, SCREENS, PERMISSIONS), checked by `pnpm protoyard validate <slug> --strict-spec`. |
+| [Website](WEBSITE.md) | protoyard.app: the narrative home, area landings with live demos, /cloud/, copy rules, art slots, budgets and the composed deploy |
 | [Publishing](PUBLISHING.md) | Static builds, ZIP export, base paths, provider adapters, batch publish, review index, CI/CD templates, the showcase (gallery + every live demo as one site), sharing as a private Claude artifact (one prototype per artifact) |
 | [Review comments](REVIEW_COMMENTS.md) | Opt-in review comments, storage adapters (local, http/cloudflare, the Claude artifact adapter), who sees what, honest limits |
 | [Agent skill](SKILL.md) | The distributable `protoyard` agent skill (`SKILL.md` router and sub-skills): supported hosts, pinned installs, `setup.sh`, trust, `SHA256SUMS` integrity checks, upgrades and release artifacts |
