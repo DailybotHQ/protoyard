@@ -7,6 +7,7 @@
  * No motion: the swap is instant whatever the reduced-motion setting.
  */
 import { onMount, type Snippet } from 'svelte';
+import { Button } from 'texuli/button';
 
 interface Props {
   /** Player URL with the `#bp=` share fragment (built at build time). */
@@ -50,16 +51,17 @@ const status = $derived(
   <div class="relative h-full w-full" data-demo-preview hidden={phase === 'live'}>
     {@render children?.()}
     <div class="absolute inset-x-0 bottom-0 flex justify-center p-4">
-      <button
-        type="button"
-        class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent shadow-md hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70"
+      <Button
+        size="lg"
+        class="min-h-11 shadow-md"
         disabled={!hydrated || phase !== 'idle'}
-        aria-busy={phase === 'starting'}
+        loading={phase === 'starting'}
+        loadingLabel="Starting the demo"
         data-demo-start
         onclick={start}
       >
         {phase === 'starting' ? 'Starting…' : 'Start demo'}
-      </button>
+      </Button>
     </div>
   </div>
   {#if phase !== 'idle'}
