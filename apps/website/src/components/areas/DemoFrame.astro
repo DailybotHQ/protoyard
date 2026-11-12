@@ -1,19 +1,39 @@
 ---
+import DemoPlayer from '@/components/areas/DemoPlayer.svelte';
+import DemoPreview from '@/components/areas/DemoPreview.astro';
 import type { AreaDemo } from '@/data/areas/schema';
+import { loadAreaDemo } from '@/lib/demo';
+import { galleryPath } from '@/lib/site';
 
+/**
+ * An area's live demo. The blueprint is read, validated and encoded at build
+ * time: the page ships a static preview and a share link, and the player (the
+ * real hosted player of the composed site, under the gallery) loads only on
+ * Start. The only island on an area page besides the appearance switcher.
+ */
 interface Props {
   demo: AreaDemo;
 }
 const { demo } = Astro.props;
+const loaded = await loadAreaDemo(demo, galleryPath('player/'));
 ---
 
-<!-- Static frame; the live player island replaces the inner slot (T-demos). -->
-<figure class="rounded-2xl border border-line bg-surface p-3 shadow-sm">
-  <div class="aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-2" data-demo-frame>
-    <slot />
+<figure class="rounded-2xl border border-line bg-surface p-3 shadow-sm" data-demo-figure>
+  <div class="aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-2 sm:aspect-[16/10]" data-demo-frame>
+    <DemoPlayer client:visible src={loaded.frameSrc} title={`Live demo: ${loaded.preview.title}`}>
+      <DemoPreview preview={loaded.preview} />
+    </DemoPlayer>
   </div>
-  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+  <figcaption class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
     <span class="font-medium">{demo.label}</span>
-    <span class="text-muted" data-demo-limits>{demo.limits}</span>
+    <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="text-muted" data-demo-limits>{demo.limits}</span>
+      <a
+        href={loaded.openHref}
+        class="inline-flex min-h-6 items-center font-semibold text-accent-fg underline-offset-2 hover:underline"
+        data-demo-open
+        >Open in player</a
+      >
+    </span>
   </figcaption>
 </figure>

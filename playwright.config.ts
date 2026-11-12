@@ -136,6 +136,39 @@ const deckDesignE2e =
     (process.env.PROTOYARD_E2E_PROTOTYPES ?? '').split(',').includes('create-anything-deck'));
 const DECK_PROTOTYPE_PORT = envPort('PROTOYARD_E2E_DECK_PROTOTYPE_PORT', 4892);
 
+// --- Website demos (apps/website) ---------------------------------------------
+// PROTOYARD_E2E_WEBSITE=1, or naming tests/e2e/website-demos.spec.ts, builds the
+// website into tmp/e2e-website, builds the hosted player beside it at
+// /gallery/player/ (where the composed site serves it, so the live demos load
+// the real player) and serves the folder on port 4871
+// (PROTOYARD_E2E_WEBSITE_PORT overrides it). Workers inherit the flag.
+const WEBSITE_SPECS = ['website-demos'];
+if (process.argv.some((arg) => WEBSITE_SPECS.some((spec) => arg.includes(spec)))) {
+  process.env.PROTOYARD_E2E_WEBSITE = '1';
+}
+const websiteE2e = process.env.PROTOYARD_E2E_WEBSITE === '1';
+const WEBSITE_PORT = envPort('PROTOYARD_E2E_WEBSITE_PORT', 4871);
+const WEBSITE_OUT = resolve('tmp/e2e-website');
+const websiteServers = websiteE2e
+  ? [
+      {
+        command:
+          `pnpm --filter @protoyard/website build && rm -rf ${WEBSITE_OUT} && cp -R apps/website/dist ${WEBSITE_OUT} && ` +
+          `pnpm --filter @protoyard/player exec vite build --outDir ${WEBSITE_OUT}/gallery/player --emptyOutDir && ` +
+          `pnpm exec tsx tests/e2e/support/serve-static.ts ${WEBSITE_OUT} ${WEBSITE_PORT}`,
+        url: `http://127.0.0.1:${WEBSITE_PORT}/`,
+        // The default base and gallery path: the demos frame /gallery/player/.
+        env: { ...process.env, WEBSITE_BASE: '/', PROTOYARD_GALLERY_PATH: '/gallery/' } as Record<
+          string,
+          string
+        >,
+        reuseExistingServer: !ci,
+        timeout: 300_000,
+      },
+    ]
+  : [];
+// --- End website demos -----------------------------------------------------------
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -258,6 +291,7 @@ export default defineConfig({
       reuseExistingServer: !ci,
       timeout: 180_000,
     })),
+    ...websiteServers,
     ...prototypes.map((slug, i) => ({
       command: `pnpm protoyard build ${slug} && pnpm protoyard preview ${slug} --port ${PROTOTYPE_PORT_BASE + i} --strict-port`,
       url: `http://127.0.0.1:${PROTOTYPE_PORT_BASE + i}/`,
