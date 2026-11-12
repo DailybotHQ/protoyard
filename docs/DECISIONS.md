@@ -1118,3 +1118,44 @@ and CLIs ignore `designSystems`, and flat documents keep working with `ds use` w
 `--lock`. Removing the entity means dropping the registry field and the folder commands;
 the manifest binding is optional and is removed by deleting `designSystem` from a
 prototype's `protoyard.json`.
+
+## ADR-048 — A narrative website, separate from the gallery
+
+**Context.** `protoyard.app` opened on the gallery, a browser of prototypes and templates.
+A first-time visitor saw a catalog before learning what Protoyard is. The gallery is also
+the `@protoyard/gallery` npm package, and `protoyard gallery` serves it in consumer
+workspaces, where it lists *their* prototypes. Marketing copy does not belong in that
+package.
+
+**Decision.**
+- **A private website app.** `apps/website` (`@protoyard/website`, private, never published)
+  serves the landing at `/`, one landing per area, `/cloud/`, `/perf/`, `llms.txt` and
+  Markdown twins. It is Astro static output with Svelte islands. It renders with Texuli
+  components and the gallery's tokens, so moving between the two feels like one product.
+- **The gallery moves one click away.** The composed public site mounts the gallery build
+  under `/gallery/`, and old public URLs redirect. `protoyard gallery` in a consumer
+  workspace keeps serving the gallery at `/`, unchanged.
+- **Built the Texuli way.** The approach follows texuli.com:
+  - home bands come from one ordered data source;
+  - area landings come from a typed registry and share one layout;
+  - the home has no islands besides appearance and search;
+  - each area has one lazy live demo on the real player;
+  - motion is a CSS-only reveal behind reduced motion;
+  - every claim carries Available, In development or Planned;
+  - numbers are computed from data;
+  - per-route budgets, axe in both modes and a copy-honesty test guard it all.
+- **Art is optional at build time.** Each illustration slot keeps its prompt in
+  `apps/website/src/data/illustrations.json`. A missing file paints a seeded mosaic at the
+  same aspect, so a page is never broken while art is pending.
+- **No pointer to a hosted product by default.** The header's Sign in button renders only
+  when the build sets `PROTOYARD_CLOUD_URL` to an https URL, so forks and self-hosted builds
+  never send visitors to Protoyard Cloud.
+
+**Consequences.**
+- Two static builds make up the public site. `protoyard showcase` composes them, and the
+  deploy stays a manual, owner-approved step.
+- Copy and claims are tested like code.
+- The gallery keeps its role as the workspace browser and loses the marketing hero.
+
+**How to reverse.** Deploy the gallery alone at `/` (`showcase` without the website), and
+delete `apps/website`. The gallery package never depended on the website.

@@ -1,0 +1,27 @@
+{
+  "name": "@protoyard/website",
+  "version": "0.0.0",
+  "private": true,
+  "description": "protoyard.app: the narrative landing, area landings and the Cloud page. Not published; the showcase composes it with the gallery under /gallery/.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/svelte": "^9.1.2",
+    "@protoyard/blueprint": "workspace:*",
+    "@protoyard/player": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "@texuli/astro": "0.17.4",
+    "@texuli/tokens": "0.17.4",
+    "astro": "^7.4.4",
+    "svelte": "^5.57.3",
+    "tailwindcss": "^4.3.3",
+    "texuli": "0.17.4"
+  }
+}

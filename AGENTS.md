@@ -112,6 +112,7 @@ protoyard/
 │   ├── protoyard/         unscoped `protoyard` npm package: bin that runs @protoyard/cli in-process, same version (README)
 │   ├── create-protoyard/  `npm create protoyard` scaffolder for a consumer workspace                  (README)
 │   └── cli/               `protoyard` CLI: new/generate/quick/blueprint/dev/validate/build/export/publish/artifact/comments/spec/ci/mcp… (README)
+├── apps/website/          protoyard.app: narrative landing, area landings, /cloud/ (private, not published) (README)
 ├── apps/gallery/          Astro static gallery + /marketplace/ (reads the registry only)           (README)
 ├── templates/<name>/      admin-console, agent-console, ai-assistant, analytics, b2b-saas, blank,
 │                          booking-calendar, chat, chat-widget, clinic, course-lms, crud-app,
@@ -187,7 +188,7 @@ Nothing requires Docker or CI-only tooling.
    `templates`, `player`, `blocks`, `blocks-ui`, `decks`, `decks-ui`, `pages`,
    `pages-ui`, `flows`, `flows-ui`, `gamification`, `gamification-ui`,
    `<prototype-slug>`,
-   `docs`, `ci`, `deps`, `dwp`, `e2e`, `scripts`. Integration merges use
+   `website`, `docs`, `ci`, `deps`, `dwp`, `e2e`, `scripts`. Integration merges use
    `merge(<branch or task>): …`. **Stage exact paths**, never `git add -A`.
 3. **Validation follows the touched surface.** Pick gates from the
    source→test map in [TESTING_GUIDE](docs/TESTING_GUIDE.md). Core or root

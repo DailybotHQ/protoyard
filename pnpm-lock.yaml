@@ -196,6 +196,42 @@ importers:
         specifier: ^4.14.0
         version: 4.14.0
 
+  apps/website:
+    dependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(@emnapi/runtime@1.11.3)(prettier@3.9.10)(typescript@6.0.3)
+      '@astrojs/svelte':
+        specifier: ^9.1.2
+        version: 9.1.2(@types/node@24.19.2)(astro@7.4.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(svelte@5.57.3)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      '@protoyard/blueprint':
+        specifier: workspace:*
+        version: link:../../packages/blueprint
+      '@protoyard/player':
+        specifier: workspace:*
+        version: link:../../packages/player
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.3(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@texuli/astro':
+        specifier: 0.17.4
+        version: 0.17.4(@astrojs/svelte@9.1.2(@types/node@24.19.2)(astro@7.4.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(svelte@5.57.3)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(svelte@5.57.3)(tsx@4.23.15)(yaml@2.9.1)
+      '@texuli/tokens':
+        specifier: 0.17.4
+        version: 0.17.4
+      astro:
+        specifier: ^7.4.4
+        version: 7.4.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      svelte:
+        specifier: ^5.57.3
+        version: 5.57.3
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.3
+      texuli:
+        specifier: 0.17.4
+        version: 0.17.4(svelte@5.57.3)
+
   packages/ai:
     dependencies:
       '@protoyard/core':

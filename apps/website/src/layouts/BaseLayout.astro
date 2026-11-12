@@ -1,0 +1,71 @@
+---
+import '@/styles/global.css';
+import { themeBootstrapScript } from '@texuli/astro';
+import SiteFooter from '@/components/site/SiteFooter.astro';
+import SiteHeader from '@/components/site/SiteHeader.astro';
+import { withBase } from '@/lib/site';
+import { APPEARANCE_NAMESPACE } from '@/lib/theme';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  /** `landing`: full-bleed bands; `page`: one content column. */
+  mode?: 'landing' | 'page';
+  /** Base-relative path of this page's Markdown twin, when it has one. */
+  twin?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Build prototypes that feel real. Real behavior. Fake infrastructure.',
+  active,
+  mode = 'page',
+  twin,
+  noindex = false,
+} = Astro.props;
+const fullTitle = title ? `${title} · Protoyard` : 'Protoyard — Build prototypes that feel real';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const socialImage = Astro.site
+  ? new URL(withBase('/og-image.jpg'), Astro.site).href
+  : withBase('/og-image.jpg');
+---
+
+<!doctype html>
+<html lang="en" data-tx-theme="website" data-tx-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4f46e5" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Protoyard" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="16x16 32x32 48x48" />
+    <link rel="icon" href={withBase('/favicon-96x96.png')} type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} sizes="180x180" />
+    {twin && <link rel="alternate" type="text/markdown" href={withBase(twin)} />}
+    <link rel="alternate" type="text/plain" title="llms.txt" href={withBase('/llms.txt')} />
+    <script is:inline set:html={themeBootstrapScript({ namespace: APPEARANCE_NAMESPACE })} />
+  </head>
+  <body class="bg-bg text-fg" data-mode={mode}>
+    <a
+      href="#main"
+      class="sr-only-focusable fixed left-3 top-3 z-50 rounded-md bg-accent px-3 py-2 text-sm font-medium text-on-accent"
+      >Skip to content</a
+    >
+    <SiteHeader active={active} />
+    <main id="main" class:list={[mode === 'page' && 'mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6']}>
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
