@@ -7,13 +7,13 @@ import { expect, test } from '@playwright/test';
  * local static server does not read `_redirects` (Cloudflare Pages does), so
  * this checks the fallback pages every host serves.
  *
- * Its server starts with PROTOYARD_E2E_WEBSITE=1 or when this spec is named on
+ * Its server starts with PROTOYARD_E2E_SITE=1 or when this spec is named on
  * the command line (see playwright.config.ts); otherwise the spec skips.
  */
-const PORT = Number(process.env.PROTOYARD_E2E_WEBSITE_PORT ?? 4503);
+const PORT = Number(process.env.PROTOYARD_E2E_SITE_PORT ?? 4503);
 const SITE = `http://127.0.0.1:${PORT}`;
 
-test.skip(process.env.PROTOYARD_E2E_WEBSITE !== '1', 'composed-site server not started');
+test.skip(process.env.PROTOYARD_E2E_SITE !== '1', 'composed-site server not started');
 
 test('the site root is the website @desktop', async ({ page }) => {
   await page.goto(`${SITE}/`);
