@@ -1,0 +1,25 @@
+---
+import { resolveLink } from '@/lib/links';
+import type { HomeLink } from './home-content';
+
+interface Props {
+  links: readonly HomeLink[];
+}
+const { links } = Astro.props;
+---
+
+<div class="mt-6 flex flex-wrap items-center gap-3">
+  {
+    links.map((l) =>
+      l.primary ? (
+        <a href={resolveLink(l.to)} class="inline-flex min-h-6 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
+          {l.label}
+        </a>
+      ) : (
+        <a href={resolveLink(l.to)} class="inline-flex min-h-6 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">
+          {l.label}
+        </a>
+      )
+    )
+  }
+</div>
