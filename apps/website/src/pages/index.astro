@@ -11,7 +11,9 @@ import { computeProof } from '@/lib/proof';
 import { withBase } from '@/lib/site';
 
 // Astro builds from apps/website; PROTOYARD_ROOT overrides it (showcase builds).
-const repoRoot = process.env.PROTOYARD_ROOT ? resolve(process.env.PROTOYARD_ROOT) : resolve(process.cwd(), '../..');
+const repoRoot = process.env.PROTOYARD_ROOT
+  ? resolve(process.env.PROTOYARD_ROOT)
+  : resolve(process.cwd(), '../..');
 const proof = computeProof(repoRoot);
 const proofRow = [
   { value: proof.kinds, label: 'kinds: app, deck, page, doc' },
