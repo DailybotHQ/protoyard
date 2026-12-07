@@ -1421,6 +1421,61 @@ built (`ok`) with its size.
 `--target artifact` packs the showcase for one private Claude artifact
 instead ([The showcase as one artifact](#the-showcase-as-one-artifact)).
 
+### The composed public site (`--with-website`)
+
+protoyard.app is two builds in one site
+([ADR-048](DECISIONS.md#adr-048--a-narrative-website-separate-from-the-gallery)):
+the narrative website (`apps/website`) at the root and the showcase under
+`/gallery/`. `--with-website` builds both:
+
+```bash
+pnpm protoyard showcase --with-website --site https://protoyard.app
+pnpm protoyard showcase --with-website --no-templates --slugs crm-demo --serve   # a quick local look
+```
+
+- The website is built at `<base>` (`WEBSITE_BASE`, `WEBSITE_SITE` from
+  `--site`, and `PROTOYARD_GALLERY_PATH=/gallery/`, so its gallery links land
+  on `<base>gallery/`).
+- Everything the plain showcase puts at `<base>` moves under `<base>gallery/`:
+  the gallery (`GALLERY_BASE=<base>gallery/`), every demo at
+  `<base>gallery/p/<slug>/app/` and `<base>gallery/t/<name>/app/`, the player
+  at `<base>gallery/player/` and the shared avatars at
+  `<base>gallery/avatars/`. The demos are built with that final base. `_headers`
+  (the player rules, now under `<base>gallery/player/*`), the comments worker
+  and `_redirects` stay at the site root, where Cloudflare Pages reads them.
+- The gallery is built with `PUBLIC_PROTOYARD_WEBSITE_URL=<base>`, so its
+  header logo leads back to the website; **Prototypes** still opens the
+  gallery home. Without that variable (`protoyard gallery`, `gallery build`, a
+  plain showcase) the header is unchanged.
+- Nothing is overwritten: a website file under `gallery/`, at the comments
+  worker or at a path the showcase already wrote stops the build (exit 4).
+  `_headers` from both builds is merged, the website's rules first.
+- Every page the gallery used to serve at the root redirects to its
+  `/gallery/` equivalent. The list comes from the gallery build's own files,
+  so no route is missed: `/marketplace/` and each
+  `/marketplace/<kind>/<slug>/`, `/play/`, `/p/<slug>/` and
+  `/p/<slug>/compare/`, `/t/<name>/`, `/themes/`, `/features/`,
+  `/design-systems/`, `/new/`, `/docs/` and every `/docs/<guide>/`. The root is
+  the website's, and a path the website serves itself keeps its own page (it
+  is listed under `website.skipped` in the `--json` result).
+- Each old path gets a static page (a meta refresh, a canonical link, a
+  visible link and `noindex`, plus a one-line script that keeps the query and
+  `#` fragment, so a `/play/#bp=…` share link still opens its blueprint). The
+  meta refresh alone works with JavaScript off.
+- `_redirects` has one `301` rule per page, followed by three tree rules,
+  `/p/*`, `/t/*` and `/player/*`, so deep links into a demo
+  (`/p/<slug>/app/…`) reach `/gallery/p/<slug>/app/…`. Every target is a
+  same-site path. Cloudflare Pages applies the file; other hosts ignore it and
+  serve the static pages. Cloudflare reads up to 2,000 static rules; the
+  command warns above that, and the pages still cover the rest. A composed
+  build with `--slugs crm-demo`, measured on 2026-11-12, wrote 204 redirect pages.
+
+`--with-website` builds the public site only: it refuses `--target artifact`,
+and it needs `apps/website`, so it runs in this repository, not in a consumer
+workspace. `--slugs` also works with it, to bundle only a few demos for a
+local check; the gallery still lists everything. `protoyard gallery` in a
+consumer workspace keeps serving its own workspace browser at `/`.
+
 ### Publish the showcase to Cloudflare Pages
 
 Publish the built gallery and every prototype and template demo as one Pages project:
@@ -1446,6 +1501,23 @@ The local `.protoyard-showcase` ownership marker is restored after publishing
 and is never included in the uploaded site. This one-project option is useful
 for team review; per-prototype projects remain available through `protoyard
 publish --all`.
+
+### Deploying protoyard.app (`website.yml`)
+
+[.github/workflows/website.yml](../.github/workflows/website.yml) builds
+`pnpm protoyard showcase --with-website --base / --site https://protoyard.app`
+and deploys `artifacts/showcase` to Cloudflare Pages with
+`cloudflare/wrangler-action`, pinned by commit. It is **manual only**
+(`workflow_dispatch`, no push trigger) and reads only repository contents.
+Running it is a public deploy, so it needs the owner's go-ahead, and it needs
+two repository secrets the owner sets: `CLOUDFLARE_API_TOKEN` (a token
+allowed to edit Pages) and `CLOUDFLARE_ACCOUNT_ID`. Its inputs are the Pages
+project (default `protoyard`) and the branch (default `main`; the project's
+production branch deploys to production, any other name is a preview). Both
+are checked against plain-name patterns before they reach the Wrangler
+command. Like `pages.yml`, the build fails if any demo fails, so a site with
+missing demos is never deployed. The workflow has not been run from this
+repository yet.
 
 ### Hosting the showcase on GitHub Pages
 

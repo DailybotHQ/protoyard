@@ -1,0 +1,129 @@
+---
+import { AREA_BANDS } from '@/components/areas/bands';
+import DemoFrame from '@/components/areas/DemoFrame.astro';
+import SiteIllustration from '@/components/art/SiteIllustration.astro';
+import CodeBlock from '@/components/site/CodeBlock.astro';
+import StatusBadge from '@/components/site/StatusBadge.astro';
+import { AREAS, type Area } from '@/data/areas';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { galleryPath, withBase } from '@/lib/site';
+
+interface Props {
+  area: Area;
+}
+const { area } = Astro.props;
+const related = area.related
+  .map((id) => AREAS.find((a) => a.id === id))
+  .filter((a): a is Area => Boolean(a));
+const band = 'mx-auto max-w-6xl px-4 py-16 sm:px-6';
+---
+
+<BaseLayout title={area.name} description={area.summary} mode="landing" active="areas" twin={`/areas/${area.slug}.md`}>
+  <section class="site-ground" aria-labelledby="area-title">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
+      <div>
+        <p class="flex items-center gap-2 text-sm font-medium text-accent-fg">
+          {area.name} <StatusBadge status={area.status} />
+        </p>
+        <h1 id="area-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{area.headline}</h1>
+        <p class="mt-4 max-w-xl text-lg text-muted">{area.summary}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#quickstart" class="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">Get started</a>
+          <a href="#demo" class="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-surface-2">See it live</a>
+        </div>
+      </div>
+      <SiteIllustration slot={area.art} eager />
+    </div>
+  </section>
+
+  <nav aria-label={`${area.name} sections`} class="sticky top-14 z-30 border-y border-line bg-bg/90 backdrop-blur">
+    <ul class="mx-auto flex max-w-6xl gap-1 overflow-x-auto whitespace-nowrap px-4 text-sm [scrollbar-width:none] sm:px-6">
+      {AREA_BANDS.map((b) => (
+        <li><a href={`#${b.id}`} class="inline-flex min-h-11 items-center rounded-md px-2.5 py-2 text-muted hover:bg-surface-2 hover:text-fg">{b.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section id="demo" class={`${band} scroll-mt-28`} aria-labelledby="demo-title">
+    <h2 id="demo-title" class="sr-only">Live demo</h2>
+    <DemoFrame demo={area.demo} />
+  </section>
+
+  <section id="stories" class={`${band} scroll-mt-28`} aria-labelledby="stories-title">
+    <h2 id="stories-title" class="sr-only">Why {area.name}</h2>
+    <div class="space-y-16">
+      {area.stories.map((s, i) => (
+        <article class:list={['reveal grid items-center gap-8 md:grid-cols-2', i % 2 === 1 && 'md:[&>*:first-child]:order-2']}>
+          <div>
+            <h3 class="text-2xl font-semibold tracking-tight">{s.title}</h3>
+            <p class="mt-3 text-muted">{s.body}</p>
+          </div>
+          <div aria-hidden="true" class="rounded-2xl border border-line bg-surface-2 p-6">
+            <p class="text-5xl font-semibold text-accent-fg">{String(i + 1).padStart(2, '0')}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="how" class={`${band} scroll-mt-28`} aria-labelledby="how-title">
+    <h2 id="how-title" class="text-3xl font-semibold tracking-tight">How it works</h2>
+    <ol class="reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {area.how.steps.map((step, i) => (
+        <li class="rounded-xl border border-line bg-surface p-5">
+          <p class="text-sm font-semibold text-accent-fg">Step {i + 1}</p>
+          <p class="mt-1 font-semibold">{step.title}</p>
+          <p class="mt-2 text-sm text-muted">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-6 max-w-3xl rounded-xl border border-line bg-surface-2 p-5 text-sm text-muted">{area.how.architecture}</p>
+  </section>
+
+  <section id="quickstart" class={`${band} scroll-mt-28`} aria-labelledby="quickstart-title">
+    <div class="mx-auto max-w-3xl">
+      <h2 id="quickstart-title" class="text-3xl font-semibold tracking-tight">Quickstart</h2>
+      <div class="mt-6"><CodeBlock lines={area.quickstart.commands} label={`${area.name} quickstart`} /></div>
+      <p class="mt-3 text-sm text-muted">{area.quickstart.note}</p>
+    </div>
+  </section>
+
+  <section id="recipes" class={`${band} scroll-mt-28`} aria-labelledby="recipes-title">
+    <h2 id="recipes-title" class="text-3xl font-semibold tracking-tight">Recipes</h2>
+    <ul class="reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {area.recipes.map((r) => (
+        <li>
+          <a href={galleryPath(`docs/${r.guide}/`)} class="block h-full rounded-xl border border-line bg-surface p-5 hover:bg-surface-2">
+            <p class="font-semibold">{r.title}</p>
+            <p class="mt-2 text-sm text-muted">{r.body}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="agents" class={`${band} scroll-mt-28`} aria-labelledby="agents-title">
+    <div class="mx-auto max-w-3xl">
+      <h2 id="agents-title" class="text-3xl font-semibold tracking-tight">For agents</h2>
+      <p class="mt-3 text-muted">{area.agents.body}</p>
+      <div class="mt-6"><CodeBlock lines={area.agents.commands} label="Agent commands" /></div>
+    </div>
+  </section>
+
+  <section id="next" class="site-ground scroll-mt-28" aria-labelledby="next-title">
+    <div class={band}>
+      <h2 id="next-title" class="text-3xl font-semibold tracking-tight">Keep going</h2>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-3">
+        {related.map((r) => (
+          <li>
+            <a href={withBase(`/areas/${r.slug}/`)} class="block h-full rounded-xl border border-line bg-surface p-5 hover:bg-surface-2">
+              <p class="font-semibold">{r.name}</p>
+              <p class="mt-2 text-sm text-muted">{r.card}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8"><a class="font-semibold text-accent-fg underline-offset-2 hover:underline" href={galleryPath()}>Explore the gallery</a></p>
+    </div>
+  </section>
+</BaseLayout>

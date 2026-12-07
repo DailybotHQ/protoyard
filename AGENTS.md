@@ -47,6 +47,7 @@ Fake infrastructure.* No backend. See [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.m
 | SaaS kits | [SAAS_KITS](docs/SAAS_KITS.md) | Simulated auth, OAuth, MFA, onboarding, workspaces, billing, scenario fragments, honest limits |
 | AI kits | [AI_KITS](docs/AI_KITS.md) | Simulated assistants, agents and tools, voice, widgets, safe rich answers, honest limits |
 | Avatars | [AVATARS](docs/AVATARS.md) | 175 fictional portraits: provenance and MIT license, never real people, seeded assignment, rendering and URL safety, measured sizes, re-import |
+| Website | [WEBSITE](docs/WEBSITE.md) | protoyard.app: narrative home, area landings and demos, /cloud/, copy rules, art slots, budgets, composed deploy |
 | Publishing | [PUBLISHING](docs/PUBLISHING.md) | Build, export, preview, base paths, Cloudflare and other adapters, batch publish, review index, CI templates, the showcase site, sharing as a private Claude artifact (one prototype per artifact) |
 | Review comments | [REVIEW_COMMENTS](docs/REVIEW_COMMENTS.md) | Opt-in review comments, adapters (local, http/cloudflare, artifact), who sees what, honest limits |
 | Packages | [PACKAGES](docs/PACKAGES.md) | npm package families and exports, release status (on npm, published from CI), versions, packed output |
@@ -112,6 +113,7 @@ protoyard/
 │   ├── protoyard/         unscoped `protoyard` npm package: bin that runs @protoyard/cli in-process, same version (README)
 │   ├── create-protoyard/  `npm create protoyard` scaffolder for a consumer workspace                  (README)
 │   └── cli/               `protoyard` CLI: new/generate/quick/blueprint/dev/validate/build/export/publish/artifact/comments/spec/ci/mcp… (README)
+├── apps/website/          protoyard.app: narrative landing, area landings, /cloud/ (private, not published) (README)
 ├── apps/gallery/          Astro static gallery + /marketplace/ (reads the registry only)           (README)
 ├── templates/<name>/      admin-console, agent-console, ai-assistant, analytics, b2b-saas, blank,
 │                          booking-calendar, chat, chat-widget, clinic, course-lms, crud-app,
@@ -187,7 +189,7 @@ Nothing requires Docker or CI-only tooling.
    `templates`, `player`, `blocks`, `blocks-ui`, `decks`, `decks-ui`, `pages`,
    `pages-ui`, `flows`, `flows-ui`, `gamification`, `gamification-ui`,
    `<prototype-slug>`,
-   `docs`, `ci`, `deps`, `dwp`, `e2e`, `scripts`. Integration merges use
+   `website`, `docs`, `ci`, `deps`, `dwp`, `e2e`, `scripts`. Integration merges use
    `merge(<branch or task>): …`. **Stage exact paths**, never `git add -A`.
 3. **Validation follows the touched surface.** Pick gates from the
    source→test map in [TESTING_GUIDE](docs/TESTING_GUIDE.md). Core or root

@@ -10,6 +10,12 @@ import { defineConfig, devices } from '@playwright/test';
  * Showcase: PROTOYARD_E2E_SHOWCASE=1 also builds and serves the one-site
  * showcase on port 4501 (gallery + bundled prototype builds).
  *
+ * Composed public site: PROTOYARD_E2E_SITE=1 (or naming website-redirects on
+ * the command line) builds `protoyard showcase --with-website` with crm-demo only
+ * into artifacts/e2e-website and serves it on port 4503
+ * (PROTOYARD_E2E_SITE_PORT overrides it): the website at /, the gallery
+ * under /gallery/ and the redirect pages at the old gallery paths.
+ *
  * Review index: PROTOYARD_E2E_REVIEW=1 renders `protoyard review-index` from
  * the fixture ledger tests/e2e/fixtures/publish-ledger.jsonl (no network, no
  * deploy) and serves it on port 4502 (PROTOYARD_E2E_REVIEW_PORT overrides it).
@@ -95,6 +101,13 @@ if (!/^\/(?:[a-z0-9._-]+\/)*$/i.test(showcaseBase)) {
   throw new Error(`PROTOYARD_E2E_SHOWCASE_BASE must look like /path/ (got "${showcaseBase}")`);
 }
 export const SHOWCASE_PORT = envPort('PROTOYARD_E2E_SHOWCASE_PORT', 4501);
+// Naming the composed-site spec on the command line starts its server too.
+if (process.argv.some((arg) => arg.includes('website-redirects'))) {
+  process.env.PROTOYARD_E2E_SITE = '1';
+}
+/** PROTOYARD_E2E_SITE=1 builds and serves the composed site for website-redirects.spec.ts. */
+const siteE2e = process.env.PROTOYARD_E2E_SITE === '1';
+const SITE_PORT = envPort('PROTOYARD_E2E_SITE_PORT', 4503);
 /** PROTOYARD_E2E_REVIEW=1 serves the review index built from the fixture ledger. */
 const review = process.env.PROTOYARD_E2E_REVIEW === '1';
 const REVIEW_PORT = envPort('PROTOYARD_E2E_REVIEW_PORT', 4502);
@@ -135,6 +148,39 @@ const deckDesignE2e =
   (process.env.PROTOYARD_E2E_DECK === '1' &&
     (process.env.PROTOYARD_E2E_PROTOTYPES ?? '').split(',').includes('create-anything-deck'));
 const DECK_PROTOTYPE_PORT = envPort('PROTOYARD_E2E_DECK_PROTOTYPE_PORT', 4892);
+
+// --- Website demos (apps/website) ---------------------------------------------
+// PROTOYARD_E2E_WEBSITE=1, or naming tests/e2e/website-demos.spec.ts, builds the
+// website into tmp/e2e-website, builds the hosted player beside it at
+// /gallery/player/ (where the composed site serves it, so the live demos load
+// the real player) and serves the folder on port 4871
+// (PROTOYARD_E2E_WEBSITE_PORT overrides it). Workers inherit the flag.
+const WEBSITE_SPECS = ['website-demos', 'website-home', 'website-perf', 'website-a11y'];
+if (process.argv.some((arg) => WEBSITE_SPECS.some((spec) => arg.includes(spec)))) {
+  process.env.PROTOYARD_E2E_WEBSITE = '1';
+}
+const websiteE2e = process.env.PROTOYARD_E2E_WEBSITE === '1';
+const WEBSITE_PORT = envPort('PROTOYARD_E2E_WEBSITE_PORT', 4871);
+const WEBSITE_OUT = resolve('tmp/e2e-website');
+const websiteServers = websiteE2e
+  ? [
+      {
+        command:
+          `pnpm --filter @protoyard/website build && rm -rf ${WEBSITE_OUT} && cp -R apps/website/dist ${WEBSITE_OUT} && ` +
+          `pnpm --filter @protoyard/player exec vite build --outDir ${WEBSITE_OUT}/gallery/player --emptyOutDir && ` +
+          `pnpm exec tsx tests/e2e/support/serve-static.ts ${WEBSITE_OUT} ${WEBSITE_PORT}`,
+        url: `http://127.0.0.1:${WEBSITE_PORT}/`,
+        // The default base and gallery path: the demos frame /gallery/player/.
+        env: { ...process.env, WEBSITE_BASE: '/', PROTOYARD_GALLERY_PATH: '/gallery/' } as Record<
+          string,
+          string
+        >,
+        reuseExistingServer: !ci,
+        timeout: 300_000,
+      },
+    ]
+  : [];
+// --- End website demos -----------------------------------------------------------
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -177,6 +223,17 @@ export default defineConfig({
             // No template demos: no spec opens them, and they are most of the build.
             command: `pnpm protoyard showcase --base ${showcaseBase} --no-templates --serve --port ${SHOWCASE_PORT} --strict-port`,
             url: `http://127.0.0.1:${SHOWCASE_PORT}${showcaseBase}`,
+            reuseExistingServer: !ci,
+            timeout: 600_000,
+          },
+        ]
+      : []),
+    ...(siteE2e
+      ? [
+          {
+            // One demo is enough: the spec checks the composition and the redirects.
+            command: `pnpm protoyard showcase --with-website --no-templates --slugs crm-demo --out artifacts/e2e-website --serve --port ${SITE_PORT} --strict-port`,
+            url: `http://127.0.0.1:${SITE_PORT}/`,
             reuseExistingServer: !ci,
             timeout: 600_000,
           },
@@ -258,6 +315,7 @@ export default defineConfig({
       reuseExistingServer: !ci,
       timeout: 180_000,
     })),
+    ...websiteServers,
     ...prototypes.map((slug, i) => ({
       command: `pnpm protoyard build ${slug} && pnpm protoyard preview ${slug} --port ${PROTOTYPE_PORT_BASE + i} --strict-port`,
       url: `http://127.0.0.1:${PROTOTYPE_PORT_BASE + i}/`,

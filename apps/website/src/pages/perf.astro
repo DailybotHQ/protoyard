@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/site';
+import { BUDGETS } from '@/perf/budgets';
+
+const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
+---
+
+<BaseLayout title="Performance budgets" description="The weight budget of every protoyard.app route, enforced by tests.">
+  <h1 class="text-4xl font-semibold tracking-tight">Performance budgets</h1>
+  <p class="mt-3 max-w-2xl text-muted">
+    Every route has a weight budget in gzip bytes on first load. A Playwright test loads each route in Chromium at 1x and 2x
+    pixel density and fails when a budget is exceeded. Live demos load the player only after Start, so it is not counted.
+  </p>
+  <div class="mt-8 overflow-x-auto rounded-xl border border-line">
+    <table class="w-full text-left text-sm tabular-nums">
+      <thead class="bg-surface-2">
+        <tr>
+          <th scope="col" class="px-4 py-3">Route</th>
+          <th scope="col" class="px-4 py-3">HTML</th>
+          <th scope="col" class="px-4 py-3">JS</th>
+          <th scope="col" class="px-4 py-3">CSS</th>
+          <th scope="col" class="px-4 py-3">Images (2x)</th>
+          <th scope="col" class="px-4 py-3">Islands</th>
+          <th scope="col" class="px-4 py-3">Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          BUDGETS.map((b) => (
+            <tr class="border-t border-line">
+              <th scope="row" class="px-4 py-3 font-medium">
+                <a class="underline-offset-2 hover:underline" href={withBase(b.route)}>{b.label}</a>
+              </th>
+              <td class="px-4 py-3">{kb(b.html)}</td>
+              <td class="px-4 py-3">{kb(b.js)}</td>
+              <td class="px-4 py-3">{kb(b.css)}</td>
+              <td class="px-4 py-3">{kb(b.images)}</td>
+              <td class="px-4 py-3">{b.islands}</td>
+              <td class="min-w-60 px-4 py-3 text-muted">{b.reason}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>

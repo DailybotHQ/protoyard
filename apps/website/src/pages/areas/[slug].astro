@@ -1,0 +1,11 @@
+---
+import { AREAS, type Area } from '@/data/areas';
+import AreaLayout from '@/layouts/AreaLayout.astro';
+
+export function getStaticPaths() {
+  return AREAS.map((area) => ({ params: { slug: area.slug }, props: { area } }));
+}
+const { area } = Astro.props as { area: Area };
+---
+
+<AreaLayout area={area} />

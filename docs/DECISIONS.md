@@ -1118,3 +1118,94 @@ and CLIs ignore `designSystems`, and flat documents keep working with `ds use` w
 `--lock`. Removing the entity means dropping the registry field and the folder commands;
 the manifest binding is optional and is removed by deleting `designSystem` from a
 prototype's `protoyard.json`.
+
+## ADR-048 — A narrative website, separate from the gallery
+
+**Context.** `protoyard.app` opened on the gallery, a browser of prototypes and templates.
+A first-time visitor saw a catalog before learning what Protoyard is. The gallery is also
+the `@protoyard/gallery` npm package, and `protoyard gallery` serves it in consumer
+workspaces, where it lists *their* prototypes. Marketing copy does not belong in that
+package.
+
+**Decision.**
+- **A private website app.** `apps/website` (`@protoyard/website`, private, never published)
+  serves the landing at `/`, one landing per area, `/cloud/`, `/perf/`, `llms.txt` and
+  Markdown twins. It is Astro static output with Svelte islands. It renders with Texuli
+  components and the gallery's tokens, so moving between the two feels like one product.
+- **The gallery moves one click away.** The composed public site mounts the gallery build
+  under `/gallery/`, and old public URLs redirect. `protoyard gallery` in a consumer
+  workspace keeps serving the gallery at `/`, unchanged.
+- **Built the Texuli way.** The approach follows texuli.com:
+  - home bands come from one ordered data source;
+  - area landings come from a typed registry and share one layout;
+  - the home has no islands besides appearance and search;
+  - each area has one lazy live demo on the real player;
+  - motion is a CSS-only reveal behind reduced motion;
+  - every claim carries Available, In development or Planned;
+  - numbers are computed from data;
+  - per-route budgets, axe in both modes and a copy-honesty test guard it all.
+- **Art is optional at build time.** Each illustration slot keeps its prompt in
+  `apps/website/src/data/illustrations.json`. A missing file paints a seeded mosaic at the
+  same aspect, so a page is never broken while art is pending.
+- **No pointer to a hosted product by default.** The header's Sign in button renders only
+  when the build sets `PROTOYARD_CLOUD_URL` to an https URL, so forks and self-hosted builds
+  never send visitors to Protoyard Cloud.
+
+**Consequences.**
+- Two static builds make up the public site. `protoyard showcase` composes them, and the
+  deploy stays a manual, owner-approved step.
+- Copy and claims are tested like code.
+- The gallery keeps its role as the workspace browser and loses the marketing hero.
+
+**How to reverse.** Deploy the gallery alone at `/` (`showcase` without the website), and
+delete `apps/website`. The gallery package never depended on the website.
+
+## ADR-049 — Open core: what stays here and what Cloud adds
+
+**Context.** The owner plans Protoyard Cloud: a hosted product with accounts, saved and
+shared workspaces, real-time multiplayer for people and agents, hosted previews and
+billing. It will live in a separate private repository. This repository must stay a
+complete, MIT-licensed product that never depends on that service. Multiplayer must exist
+here too, not only in Cloud.
+
+**Decision.**
+- **This repository stays complete and independent.** It contains no Cloud code, no Cloud
+  endpoints, no Cloud credentials and no feature that works only with Cloud. The website
+  shows Cloud as Planned until it exists (ADR-048). Its Sign in button renders only when a
+  build sets `PROTOYARD_CLOUD_URL`.
+- **Cloud is a consumer.** The private repository depends on `protoyard` and `@protoyard/*`
+  from npm, like any other workspace. When Cloud needs something generic, it lands here
+  first as a public, documented contract with tests, and Cloud uses it from a release.
+- **Contracts Cloud consumes today:**
+  - blueprints and their validation (`@protoyard/blueprint`);
+  - RFC 6902 blueprint patches with their safety checks (`patch.ts`);
+  - share links;
+  - the no-install player (`@protoyard/player`);
+  - review comment adapters (`@protoyard/review`);
+  - the design-system folder, approval and lock contracts (ADR-047);
+  - the CLI's JSON envelopes and the MCP tools.
+- **Multiplayer: the follow-up plan in this repository.** It adds four generic pieces:
+  - a collaborative blueprint document (a CRDT, Yjs) with presence for people and agents,
+    so cursors, selections and concurrent edits converge;
+  - a transport interface with a local transport, so open-source multiplayer works
+    between tabs and across a LAN through `protoyard dev`;
+  - base revisions and content hashes on blueprint patches, so an agent's change against a
+    stale revision is refused instead of overwriting a person's edit;
+  - an embeddable-player `postMessage` protocol with origin and message-type validation,
+    a storage adapter for loading blueprints, and MCP tools for the same operations.
+
+  Cloud adds a hosted transport, durable snapshots, identity, permissions and billing on
+  top of these pieces.
+- **Domains.**
+  - `protoyard.app` serves this repository's site.
+  - The Cloud app lives at `app.protoyard.app`.
+  - User previews run on a separate registrable domain, never a subdomain of the app, so
+    prototype code cannot reach the app's cookies.
+
+**Consequences.**
+- Every Cloud capability first shows up here as a generic contract.
+- Self-hosters get multiplayer without Cloud.
+- Cloud features are never announced on this site before they exist.
+
+**How to reverse.** Nothing here depends on Cloud. Dropping Cloud means removing the
+`/cloud/` page and the Open source / Cloud band from the website.

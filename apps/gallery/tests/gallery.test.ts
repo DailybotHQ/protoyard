@@ -11,6 +11,7 @@ import { localDevUrl, readCreateAccess } from '../src/lib/control.svelte';
 import { safePreviewUrl } from '../src/lib/devices';
 import { renderMarkdown, rewriteDocLink } from '../src/lib/docs/index.ts';
 import { buildSearchIndex, isDocsSearchIndex } from '../src/lib/docs/search.ts';
+import { websiteHomeUrl } from '../src/lib/format';
 import { type SitemapSources, sitemapPaths } from '../src/pages/sitemap.xml.ts';
 
 /**
@@ -153,5 +154,27 @@ describe('gallery untrusted-input guards', () => {
     expect(paths.some((path) => path.includes('escape') || path.includes('space'))).toBe(false);
     expect(paths.some((path) => path.includes('outside'))).toBe(false);
     expect(paths).not.toContain('/marketplace/deck/alias-deck/');
+  });
+});
+
+describe('header home link in the composed site', () => {
+  it('points at the website root only for a same-site path or an https URL', () => {
+    // A consumer workspace (`protoyard gallery`) sets nothing: the logo stays on the gallery.
+    expect(websiteHomeUrl(undefined)).toBeNull();
+    expect(websiteHomeUrl('')).toBeNull();
+    expect(websiteHomeUrl('/')).toBe('/');
+    expect(websiteHomeUrl('/protoyard/')).toBe('/protoyard/');
+    expect(websiteHomeUrl('https://protoyard.app/')).toBe('https://protoyard.app/');
+    for (const bad of [
+      '//evil.example/',
+      'javascript:alert(1)',
+      'http://protoyard.app/',
+      'https://user:pw@protoyard.app/',
+      '/a b/',
+      '/\\evil.example',
+      'not a url',
+    ]) {
+      expect(websiteHomeUrl(bad)).toBeNull();
+    }
   });
 });

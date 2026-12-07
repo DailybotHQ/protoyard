@@ -1,0 +1,83 @@
+---
+import SiteIllustration from '@/components/art/SiteIllustration.astro';
+import StatusBadge from '@/components/site/StatusBadge.astro';
+import { PLANNED, TODAY } from '@/data/cloud';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { resolveLink } from '@/lib/links';
+import { REPO_URL } from '@/lib/site';
+---
+
+<BaseLayout
+  title="Protoyard Cloud"
+  description="Protoyard Cloud is planned: a hosted workspace on top of the open-source core. Nothing here is available yet."
+  active="cloud"
+  mode="landing"
+>
+  <section class="site-ground" aria-labelledby="cloud-title">
+    <div class="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6">
+      <p class="flex items-center justify-center gap-2 text-sm font-medium text-accent-fg">Protoyard Cloud <StatusBadge status="planned" /></p>
+      <h1 id="cloud-title" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Your yard, hosted.</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-muted">
+        Protoyard Cloud is planned: the same workspace, hosted, with accounts and real-time collaboration for people and
+        agents. It is not available yet. Everything below the open-source line works today.
+      </p>
+      <SiteIllustration slot="cloud-hero" eager class="mx-auto mt-10 max-w-4xl" sizes="(min-width: 1024px) 60vw, 100vw" />
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
+    <section aria-labelledby="today-title" data-column="today">
+      <h2 id="today-title" class="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        Open source, today <StatusBadge status="available" />
+      </h2>
+      <p class="mt-2 text-muted">MIT licensed. Runs on your machine. Nothing here needs Cloud.</p>
+      <ul class="mt-6 space-y-3">
+        {
+          TODAY.map((item) => (
+            <li class="rounded-xl border border-line bg-surface p-4" data-status={item.status}>
+              <p class="font-semibold">{item.title}</p>
+              <p class="mt-1 text-sm text-muted">{item.body}</p>
+              {item.proof && (
+                <a class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent-fg underline-offset-2 hover:underline" href={resolveLink(item.proof)}>
+                  See it
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="planned-title" data-column="planned">
+      <h2 id="planned-title" class="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        Cloud, planned <StatusBadge status="planned" />
+      </h2>
+      <p class="mt-2 text-muted">No dates and no prices yet. This list can change.</p>
+      <ul class="mt-6 space-y-3">
+        {
+          PLANNED.map((item) => (
+            <li class="rounded-xl border border-dashed border-line p-4" data-status={item.status}>
+              <p class="flex items-center gap-2 font-semibold">
+                {item.title} <StatusBadge status={item.status} />
+              </p>
+              <p class="mt-1 text-sm text-muted">{item.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="border-t border-line" aria-labelledby="core-title">
+    <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <h2 id="core-title" class="text-2xl font-semibold tracking-tight">Open core, on purpose</h2>
+      <p class="mt-3 text-muted">
+        Cloud is planned to build on the same open packages anyone can install. Multiplayer is also planned for the open-source
+        workspace too, so you can collaborate without an account. Nothing in the open-source project depends on Cloud.
+      </p>
+      <p class="mt-6">
+        <a class="inline-flex min-h-11 items-center font-semibold text-accent-fg underline-offset-2 hover:underline" href={REPO_URL}>Follow the project on GitHub</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

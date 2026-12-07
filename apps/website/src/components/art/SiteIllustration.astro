@@ -1,0 +1,73 @@
+---
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { getSlot, mosaic, type SlotId } from '@/lib/illustrations';
+import { withBase } from '@/lib/site';
+
+interface Props {
+  slot: SlotId;
+  /** Only the hero art loads eagerly. */
+  eager?: boolean;
+  /** Overrides the default `sizes` when the art renders small (card grids). */
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  slot,
+  eager = false,
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  class: className,
+} = Astro.props;
+const s = getSlot(slot);
+// Art lives in public/; a missing file paints the seeded mosaic instead, so a
+// page is never broken while the art is pending.
+const publicFile = fileURLToPath(new URL(`../../../public/${s.file}`, import.meta.url));
+const hasArt = existsSync(publicFile);
+const cells = hasArt ? [] : mosaic(s.id, s.width, s.height);
+---
+
+{
+  hasArt ? (
+    <img
+      class:list={['site-art', className]}
+      src={withBase(s.file)}
+      width={s.width}
+      height={s.height}
+      sizes={sizes}
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      decoding="async"
+      data-slot={s.id}
+    />
+  ) : (
+    <svg
+      class:list={['site-art site-art-fallback', className]}
+      viewBox={`0 0 ${s.width} ${s.height}`}
+      width={s.width}
+      height={s.height}
+      aria-hidden="true"
+      focusable="false"
+      data-slot={s.id}
+      data-fallback="true"
+    >
+      {cells.map((c) => (
+        <rect x={c.x} y={c.y} width={c.size} height={c.size} rx={c.size * 0.18} class={`tone-${c.tone}`} />
+      ))}
+    </svg>
+  )
+}
+
+<style>
+  .site-art {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .site-art-fallback .tone-0 { fill: var(--tx-primary); opacity: 0.85; }
+  .site-art-fallback .tone-1 { fill: var(--tx-primary); opacity: 0.35; }
+  .site-art-fallback .tone-2 { fill: var(--tx-primary); opacity: 0.18; }
+  .site-art-fallback .tone-3 { fill: var(--tx-muted-foreground); opacity: 0.12; }
+  .site-art-fallback .tone-4 { fill: var(--site-accent-warm); }
+</style>

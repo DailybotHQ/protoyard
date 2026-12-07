@@ -1,0 +1,91 @@
+{
+  "$comment": "Art slots for the site. Each slot keeps its prompt; a missing file paints a seeded mosaic at the same aspect. Art direction: docs/ILLUSTRATIONS.md.",
+  "sizes": {
+    "plate": { "width": 1600, "height": 1000 },
+    "plate-square": { "width": 1200, "height": 1000 },
+    "band": { "width": 1600, "height": 700 },
+    "banner": { "width": 1920, "height": 640 }
+  },
+  "slots": {
+    "home-hero": {
+      "size": "plate",
+      "file": "art/home-hero.webp",
+      "prompt": "Isometric 3D yard of small modular plots seen from above at 30 degrees; on each plot a tiny glowing interface block (a screen, a slide, a document page, a chart) assembles itself from smaller cubes; soft pearl and indigo palette with one amber accent on the block in the center; transparent background; no text, no people."
+    },
+    "home-pitch": {
+      "size": "band",
+      "file": "art/home-pitch.webp",
+      "prompt": "Isometric 3D flow from left to right: a single folded paper note turns into four small plots, each holding a different block (app screen, slide, page, document); pearl and indigo palette, one amber accent on the note; transparent background; no text, no people."
+    },
+    "home-behavior": {
+      "size": "band",
+      "file": "art/home-behavior.webp",
+      "prompt": "Isometric 3D interface block with its inner layers lifted apart like a cutaway: a small database cylinder, a clock dial, three persona tokens and a control panel, connected by thin indigo lines; pearl palette, one amber accent on the clock; transparent background; no text, no people."
+    },
+    "home-areas": {
+      "size": "band",
+      "file": "art/home-areas.webp",
+      "prompt": "Isometric 3D row of four distinct plots on one yard grid: an app with panels, a slide deck fanned out, a landing page with a hero band, a long document; pearl and indigo palette, one amber accent; transparent background; no text, no people."
+    },
+    "home-agents": {
+      "size": "band",
+      "file": "art/home-agents.webp",
+      "prompt": "Isometric 3D workbench shared by a human hand-shaped cursor and a small geometric robot cursor, both placing cubes onto the same interface block; pearl and indigo palette, one amber accent on the shared block; transparent background; no text, no people."
+    },
+    "home-design-systems": {
+      "size": "band",
+      "file": "art/home-design-systems.webp",
+      "prompt": "Isometric 3D tray of approved component cubes with a small lock seal, feeding a conveyor into an interface block; pearl and indigo palette, one amber accent on the lock; transparent background; no text, no people."
+    },
+    "home-ship": {
+      "size": "band",
+      "file": "art/home-ship.webp",
+      "prompt": "Isometric 3D interface block packed into a small crate that rises on a beam of light toward a floating browser frame; pearl and indigo palette, one amber accent on the crate; transparent background; no text, no people."
+    },
+    "home-open-cloud": {
+      "size": "band",
+      "file": "art/home-open-cloud.webp",
+      "prompt": "Isometric 3D split scene: on the left a sturdy open workbench on the ground with tools, on the right the same bench floating on a soft cloud platform with several cursors around it; pearl and indigo palette, one amber accent shared by both benches; transparent background; no text, no people."
+    },
+    "home-close": {
+      "size": "banner",
+      "file": "art/home-close.webp",
+      "prompt": "Wide isometric 3D yard at dusk with many small plots, a few lit interface blocks and one empty plot in front with a single amber cube waiting; pearl and indigo palette; transparent background; no text, no people."
+    },
+    "area-apps": {
+      "size": "plate-square",
+      "file": "art/area-apps.webp",
+      "prompt": "Isometric 3D app block with a sidebar, a table and a detail panel built from small cubes, a database cylinder underneath; pearl and indigo palette, one amber accent; transparent background; no text, no people."
+    },
+    "area-decks": {
+      "size": "plate-square",
+      "file": "art/area-decks.webp",
+      "prompt": "Isometric 3D stack of slides fanned like cards on a small stage, one slide lifted and glowing; pearl and indigo palette, one amber accent on the lifted slide; transparent background; no text, no people."
+    },
+    "area-pages": {
+      "size": "plate-square",
+      "file": "art/area-pages.webp",
+      "prompt": "Isometric 3D long page block with a hero band, sections and a small form, next to a document with a table of contents ribbon; pearl and indigo palette, one amber accent on the form button; transparent background; no text, no people."
+    },
+    "area-design-systems": {
+      "size": "plate-square",
+      "file": "art/area-design-systems.webp",
+      "prompt": "Isometric 3D cabinet of labeled-less drawers holding component cubes, one drawer open with a lock seal on the front; pearl and indigo palette, one amber accent on the seal; transparent background; no text, no people."
+    },
+    "area-agents": {
+      "size": "plate-square",
+      "file": "art/area-agents.webp",
+      "prompt": "Isometric 3D terminal block and a small geometric robot connected by a cable to an interface block that assembles itself; pearl and indigo palette, one amber accent on the cable plug; transparent background; no text, no people."
+    },
+    "area-player": {
+      "size": "plate-square",
+      "file": "art/area-player.webp",
+      "prompt": "Isometric 3D browser frame with a play triangle made of cubes, a folded paper blueprint sliding into it; pearl and indigo palette, one amber accent on the play triangle; transparent background; no text, no people."
+    },
+    "cloud-hero": {
+      "size": "banner",
+      "file": "art/cloud-hero.webp",
+      "prompt": "Wide isometric 3D cloud platform holding a shared workbench with several cursors of different shapes around one interface block; pearl and indigo palette, one amber accent on the block; transparent background; no text, no people."
+    }
+  }
+}

@@ -335,6 +335,8 @@ than trusting these numbers.
 | `templates/<name>/**` | `pnpm vitest run tests/integration/templates.test.ts -t <name>` (one generate, integrity and boot case per template; the file has 35 tests) + `pnpm protoyard validate <name> --build` | integration |
 | `prototypes/<slug>/**` | `pnpm vitest run prototypes/<slug>` (one file each: the boot smoke from `tests/support/smoke.ts` plus the domain service rule; 17 files, 58 tests in all) + `pnpm protoyard validate <slug> --build` | integration on the real runtime |
 | `apps/gallery/src/**` | `pnpm vitest run apps/gallery` (2 files, 14 tests: registry reading, the create-flow guard, untrusted input) + `gallery.spec.ts`, `marketplace.spec.ts`, `docs.spec.ts`, `a11y.spec.ts` | unit + E2E |
+| `apps/website/**` | `pnpm vitest run apps/website` (registry and quickstarts against the CLI, home, Cloud, copy honesty, demos, art) + `website-home.spec.ts`, `website-demos.spec.ts`, `website-perf.spec.ts`, `website-a11y.spec.ts` | unit + E2E |
+| `packages/cli/src/commands/showcase.ts`, `src/lib/showcase-website.ts` | `pnpm vitest run packages/cli/tests/showcase.test.ts` + `website-redirects.spec.ts` (composed site on `PROTOYARD_E2E_SITE_PORT`) | unit + E2E |
 | `docs/*.md` (public guide links), `scripts/check-public-docs.ts` | `pnpm check:docs`; after a gallery build, `pnpm exec tsx scripts/check-public-docs.ts --built apps/gallery/dist` | links and anchors |
 | `packages/renderer-svelte/src/shell/**`, viewport presets | `PROTOYARD_E2E_PROTOTYPES=mobile-banking-demo pnpm exec playwright test tests/e2e/shell-layout.spec.ts` (4 cases) | E2E (layout + axe) |
 

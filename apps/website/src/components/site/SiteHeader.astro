@@ -1,0 +1,61 @@
+---
+import { AppearanceSwitcher } from '@texuli/astro/appearance';
+import { Button } from 'texuli/button';
+import { headerNav } from '@/data/nav';
+import { cloudCta, REPO_URL, withBase } from '@/lib/site';
+import { APPEARANCE_NAMESPACE, THEME_ID } from '@/lib/theme';
+
+interface Props {
+  active?: string;
+}
+const { active } = Astro.props;
+const nav = headerNav();
+const cta = cloudCta();
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
+  <div class="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
+    <a href={withBase('/')} class="flex min-h-11 items-center gap-2 font-semibold tracking-tight" aria-label="Protoyard home">
+      <img src={withBase('/logo-mark.png')} width="24" height="24" alt="" aria-hidden="true" />
+      <span class="hidden sm:inline">Protoyard</span>
+    </a>
+    <nav aria-label="Main" class="flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] sm:gap-1">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={active === item.id ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-11 items-center rounded-md px-2 py-1.5 text-muted hover:bg-surface-2 hover:text-fg sm:px-2.5',
+              active === item.id && 'bg-surface-2 text-fg',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="ml-auto flex items-center gap-2">
+      <a
+        href={REPO_URL}
+        class="hidden min-h-11 items-center rounded-md px-2 py-1.5 text-sm text-muted hover:bg-surface-2 hover:text-fg md:inline-flex"
+        >GitHub</a
+      >
+      {
+        cta && (
+          <Button href={cta.href} size="sm" variant="outline" data-cloud-cta>
+            {cta.label}
+          </Button>
+        )
+      }
+      <AppearanceSwitcher
+        client:load
+        namespace={APPEARANCE_NAMESPACE}
+        themeId={THEME_ID}
+        label="Color theme"
+        size="sm"
+        class="shrink-0"
+      />
+    </div>
+  </div>
+</header>

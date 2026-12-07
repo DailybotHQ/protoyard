@@ -339,6 +339,13 @@ development it talks to a control server bound to `127.0.0.1` (ADR-013) to
 start and stop prototype dev servers. When hosted, it is read-only and shows
 CLI commands. See [apps/gallery/README.md](../apps/gallery/README.md).
 
+## Website
+
+`apps/website` is the public narrative site at `protoyard.app`: a private Astro app that is
+never published. `protoyard showcase --with-website` composes it with the gallery, which
+then lives under `/gallery/`. Old gallery URLs redirect there (ADR-048). The site shows
+Protoyard Cloud as Planned; the open-core boundary is ADR-049.
+
 ## Extending to other frameworks
 
 A new renderer (React, Vue…) needs three things:

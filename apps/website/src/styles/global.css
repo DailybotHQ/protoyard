@@ -1,0 +1,141 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: reduced motion must override component transitions */
+@import "tailwindcss";
+@import "@texuli/astro/styles.css";
+
+/* Dark mode follows Texuli's no-flash data-tx-mode bootstrap. */
+@custom-variant dark (&:where([data-tx-mode="dark"], [data-tx-mode="dark"] *));
+
+/*
+ * Shared with the gallery so moving between them feels like one product:
+ * neutral canvas, one indigo accent, plus a warm accent for art highlights.
+ * Foreground/background pairs meet WCAG AA (4.5:1) for body text.
+ */
+:root {
+  --tx-background: #fafafa;
+  --tx-surface: #ffffff;
+  --tx-elevated: #f4f4f5;
+  --tx-border: #e4e4e7;
+  --tx-foreground: #18181b;
+  --tx-muted-foreground: #52525b;
+  --tx-primary: #4f46e5;
+  --tx-primary-hover: #4338ca;
+  --tx-primary-soft: #eef2ff;
+  --tx-primary-text: #3730a3;
+  /* Text on solid accent fills (buttons): AA on both themes. */
+  --tx-primary-foreground: #ffffff;
+  --tx-success: #15803d;
+  --tx-warning: #a16207;
+  --tx-danger: #b91c1c;
+  --tx-ring: #6366f1;
+  --site-accent-warm: #d97706;
+  --site-ground-from: #f5f3ff;
+  --site-ground-to: #fff7ed;
+  color-scheme: light;
+}
+
+[data-tx-mode="dark"] {
+  --tx-background: #09090b;
+  --tx-surface: #111113;
+  --tx-elevated: #18181b;
+  --tx-border: #27272a;
+  --tx-foreground: #f4f4f5;
+  --tx-muted-foreground: #a1a1aa;
+  --tx-primary: #818cf8;
+  --tx-primary-hover: #a5b4fc;
+  --tx-primary-soft: #1e1b4b;
+  --tx-primary-text: #c7d2fe;
+  --tx-primary-foreground: #0f0d2e;
+  --tx-success: #4ade80;
+  --tx-warning: #facc15;
+  --tx-danger: #f87171;
+  --tx-ring: #818cf8;
+  --site-accent-warm: #f59e0b;
+  --site-ground-from: #0f0d1f;
+  --site-ground-to: #1a1208;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--tx-background);
+  --color-surface: var(--tx-surface);
+  --color-surface-2: var(--tx-elevated);
+  --color-line: var(--tx-border);
+  --color-fg: var(--tx-foreground);
+  --color-muted: var(--tx-muted-foreground);
+  --color-accent: var(--tx-primary);
+  --color-accent-hover: var(--tx-primary-hover);
+  --color-accent-soft: var(--tx-primary-soft);
+  --color-accent-fg: var(--tx-primary-text);
+  --color-on-accent: var(--tx-primary-foreground);
+  --color-success: var(--tx-success);
+  --color-warning: var(--tx-warning);
+  --color-danger: var(--tx-danger);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  background: var(--tx-background);
+  color: var(--tx-foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tx-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Landing ground: a soft two-stop wash behind hero and closing bands. */
+.site-ground {
+  background: linear-gradient(160deg, var(--site-ground-from), var(--site-ground-to));
+}
+
+/*
+ * Scroll reveal: CSS only, behind reduced motion and @supports. Bands opt in
+ * with .reveal; the hero and demos never do.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: site-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes site-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

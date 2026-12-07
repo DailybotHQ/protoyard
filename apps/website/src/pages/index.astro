@@ -1,0 +1,141 @@
+---
+import { resolve } from 'node:path';
+import SiteIllustration from '@/components/art/SiteIllustration.astro';
+import HomeLinks from '@/components/sections/home/HomeLinks.astro';
+import { HOME_BANDS, OFFERS } from '@/components/sections/home/home-content';
+import StatusBadge from '@/components/site/StatusBadge.astro';
+import { AREAS } from '@/data/areas';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { resolveLink } from '@/lib/links';
+import { computeProof } from '@/lib/proof';
+import { withBase } from '@/lib/site';
+
+// Astro builds from apps/website; PROTOYARD_ROOT overrides it (showcase builds).
+const repoRoot = process.env.PROTOYARD_ROOT
+  ? resolve(process.env.PROTOYARD_ROOT)
+  : resolve(process.cwd(), '../..');
+const proof = computeProof(repoRoot);
+const proofRow = [
+  { value: proof.kinds, label: 'kinds: app, deck, page, doc' },
+  { value: proof.templates, label: 'starter templates' },
+  { value: proof.appBlueprints + proof.contentBlueprints, label: 'example blueprints' },
+  { value: proof.packages, label: 'npm packages' },
+].filter((p) => p.value > 0);
+const [hero, ...bands] = HOME_BANDS;
+const wrap = 'mx-auto max-w-6xl px-4 sm:px-6';
+---
+
+<BaseLayout mode="landing" active="home">
+  {
+    hero && (
+      <section class="site-ground" aria-labelledby="band-hero" data-band="hero">
+        <div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24`}>
+          <div>
+            <p class="text-sm font-medium text-accent-fg">{hero.eyebrow}</p>
+            <h1 id="band-hero" class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-6xl">{hero.title}</h1>
+            <p class="mt-5 max-w-xl text-lg text-muted">{hero.body}</p>
+            {hero.links && <HomeLinks links={hero.links} />}
+            <p class="mt-6 inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-lg border border-line bg-surface px-3 py-2 font-mono text-sm">
+              <span class="select-none text-muted" aria-hidden="true">$</span>
+              <code>npm create protoyard my-yard</code>
+            </p>
+            <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-3" aria-label="Protoyard in numbers" data-proof>
+              {proofRow.map((p) => (
+                <li>
+                  <span class="block text-2xl font-semibold tabular-nums">{p.value}</span>
+                  <span class="text-sm text-muted">{p.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <SiteIllustration slot={hero.art} eager sizes="(min-width: 1024px) 45vw, 100vw" />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    bands.map((band, i) => (
+      <section
+        class:list={[band.id === 'close' ? 'site-ground' : i % 2 === 1 && 'bg-surface']}
+        aria-labelledby={`band-${band.id}`}
+        data-band={band.id}
+      >
+        {band.id === 'areas' ? (
+          <div class={`${wrap} py-20`}>
+            <div class="reveal max-w-2xl">
+              <h2 id={`band-${band.id}`} class="text-3xl font-semibold tracking-tight sm:text-4xl">{band.title}</h2>
+              <p class="mt-4 text-lg text-muted">{band.body}</p>
+            </div>
+            <ul class="reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {AREAS.map((area) => (
+                <li>
+                  <a href={withBase(`/areas/${area.slug}/`)} class="flex h-full flex-col rounded-2xl border border-line bg-bg p-4 hover:bg-surface-2">
+                    <SiteIllustration slot={area.art} sizes="(min-width: 1024px) 30vw, 90vw" />
+                    <span class="mt-4 flex items-center gap-2 font-semibold">
+                      {area.name} <StatusBadge status={area.status} />
+                    </span>
+                    <span class="mt-2 text-sm text-muted">{area.card}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : band.id === 'open-cloud' ? (
+          <div class={`${wrap} py-20`}>
+            <div class="reveal grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <h2 id={`band-${band.id}`} class="text-3xl font-semibold tracking-tight sm:text-4xl">{band.title}</h2>
+                <p class="mt-4 text-lg text-muted">{band.body}</p>
+              </div>
+              <SiteIllustration slot={band.art} />
+            </div>
+            <ul class="reveal mt-10 grid gap-5 md:grid-cols-2" data-offers>
+              {OFFERS.map((offer) => (
+                <li class="flex flex-col rounded-2xl border border-line bg-bg p-6" data-offer={offer.status}>
+                  <p class="flex items-center gap-2 text-lg font-semibold">
+                    {offer.name} <StatusBadge status={offer.status} />
+                  </p>
+                  <p class="mt-2 text-muted">{offer.body}</p>
+                  <ul class="mt-4 space-y-2 text-sm">
+                    {offer.points.map((point) => (
+                      <li class="flex gap-2">
+                        <span aria-hidden="true" class="text-accent-fg">•</span>
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="mt-6">
+                    <a href={resolveLink(offer.link.to)} class="inline-flex min-h-11 items-center font-semibold text-accent-fg underline-offset-2 hover:underline">
+                      {offer.link.label}
+                    </a>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : band.id === 'close' ? (
+          <div class={`${wrap} py-20 text-center`}>
+            <h2 id={`band-${band.id}`} class="text-3xl font-semibold tracking-tight sm:text-5xl">{band.title}</h2>
+            <p class="mx-auto mt-4 max-w-xl text-lg text-muted">{band.body}</p>
+            {band.links && (
+              <div class="flex justify-center">
+                <HomeLinks links={band.links} />
+              </div>
+            )}
+            <SiteIllustration slot={band.art} class="mx-auto mt-12 max-w-4xl" sizes="(min-width: 1024px) 60vw, 100vw" />
+          </div>
+        ) : (
+          <div class={`${wrap} reveal grid items-center gap-10 py-20 lg:grid-cols-2`}>
+            <div class:list={[i % 2 === 1 && 'lg:order-2']}>
+              <h2 id={`band-${band.id}`} class="text-3xl font-semibold tracking-tight sm:text-4xl">{band.title}</h2>
+              <p class="mt-4 text-lg text-muted">{band.body}</p>
+              {band.links && <HomeLinks links={band.links} />}
+            </div>
+            <SiteIllustration slot={band.art} />
+          </div>
+        )}
+      </section>
+    ))
+  }
+</BaseLayout>
