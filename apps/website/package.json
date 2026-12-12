@@ -13,15 +13,15 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/svelte": "^9.1.2",
+    "@astrojs/svelte": "^9.1.6",
     "@protoyard/blueprint": "workspace:*",
     "@protoyard/player": "workspace:*",
-    "@tailwindcss/vite": "^4.3.3",
-    "@texuli/astro": "0.17.4",
-    "@texuli/tokens": "0.17.4",
-    "astro": "^7.4.4",
-    "svelte": "^5.57.3",
-    "tailwindcss": "^4.3.3",
-    "texuli": "0.17.4"
+    "@tailwindcss/vite": "^4.3.5",
+    "@texuli/astro": "0.18.0",
+    "@texuli/tokens": "0.18.0",
+    "astro": "^7.4.14",
+    "svelte": "^5.60.2",
+    "tailwindcss": "^4.3.5",
+    "texuli": "0.18.0"
   }
 }
